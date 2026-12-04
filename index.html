@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cue Gate">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="app.css">
+<title>Cue Gate</title>
+</head>
+<body>
+<div id="preflight" class="preflight" role="dialog" aria-modal="true" aria-labelledby="pfh">
+  <h1 id="pfh">Preflight</h1>
+  <p class="pfsub">Run before the doors open.</p>
+  <ul id="pfList" class="pflist"></ul>
+  <div class="pfrow">
+    <button id="pfRun" class="btn go" disabled>Arm show</button>
+    <button id="pfForce" class="btn">Run anyway</button>
+  </div>
+</div>
+
+<div id="app" class="app" hidden>
+  <header class="rail">
+    <span class="tag" id="reelTag">reel 1 · 50 ft · 18 fps</span>
+    <span class="tag" id="stripeTag" hidden>stripe · 24 fps</span>
+    <span class="tag hot" id="stateTag">idle</span>
+    <span class="clock" id="clock">00:00:00</span>
+    <button id="btnOut" class="chip" aria-label="Output settings">out</button>
+    <button id="btnNight" class="chip" aria-label="Night mode">night</button>
+    <button id="btnCurtain" class="chip" aria-label="Curtain mode">curtain</button>
+    <input id="dim" class="dim" type="range" min="0" max="80" value="45" aria-label="Screen dim">
+    <button id="btnGuest" class="chip" aria-label="Guest mode">guest</button>
+  </header>
+
+  <section class="sheetwrap">
+    <div class="sect"><span>cue sheet</span><span id="left">—</span></div>
+    <ol id="sheet" class="sheet" tabindex="0" aria-label="Cue sheet"></ol>
+    <div class="nudge" id="nudge" aria-label="Nudge cues">
+      <button data-n="-10">−10</button><button data-n="-5">−5</button>
+      <button data-n="-1">−1</button><button data-n="1">+1</button>
+      <button data-n="5">+5</button><button data-n="10">+10</button>
+      <button id="btnHere" class="wide">to here</button>
+    </div>
+  </section>
+
+  <section class="bank">
+    <div class="sect"><span>bed · loops</span><span id="bedcount">0</span></div>
+    <div id="beds" class="beds"></div>
+    <div class="sect"><span>foley · hold = sustain</span><span>soft release</span></div>
+    <div id="foley" class="foley"></div>
+  </section>
+
+  <footer class="transport">
+    <button id="btnPanic" class="btn panic">PANIC</button>
+    <button id="btnDuck" class="btn duck">Duck</button>
+    <button id="btnStart" class="btn next">START</button>
+    <button id="btnNext" class="btn">Next cue</button>
+    <div class="meter"><i id="met"></i></div>
+  </footer>
+</div>
+
+<div id="interval" class="overlay" hidden>
+  <h2>Interval</h2>
+  <p id="ivNext"></p>
+  <button id="ivGo" class="btn go">Load next reel</button>
+</div>
+
+<div id="out" class="overlay" hidden>
+  <h2>Output</h2>
+  <label>Device<select id="dev"><option value="">system default</option></select></label>
+  <label>Channel<select id="chan"><option value="stereo">stereo</option><option value="mono">mono sum</option></select></label>
+  <label>Trim <output id="trimV">−6 dB</output><input id="trim" type="range" min="-24" max="0" value="-6"></label>
+  <label>Limiter<select id="lim"><option value="1">on</option><option value="0">off</option></select></label>
+  <label>Offset ms<input id="off" type="number" value="-120" step="10" min="-300" max="300"></label>
+  <label>Storage <output id="quota">—</output></label>
+  <div class="pfrow">
+    <button id="tone" class="btn">1 kHz −18</button>
+    <button id="saveShow" class="btn">Save show file</button>
+    <button id="closeOut" class="btn go">Done</button>
+  </div>
+</div>
+
+<div id="veil" class="veil"></div>
+<script src="app.js"></script>
+</body>
+</html>
