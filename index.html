@@ -1,90 +1,4391 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#000000">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Cue Gate">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon.svg">
-<link rel="stylesheet" href="app.css">
-<title>Cue Gate</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Cue Gate — Live 8mm &amp; Super 8 Foley Cue Console</title>
+<meta name="description" content="Single-file offline live projection foley cue console for silent 8mm and Super 8 film screenings." />
+<meta property="og:title" content="Cue Gate" />
+<meta property="og:description" content="Single-file offline live projection foley cue console for silent 8mm and Super 8 film screenings." />
+<meta property="og:type" content="website" />
+<style>
+  :root {
+    --bg: #0E1115;
+    --surface: #151A21;
+    --surface-2: #1C232D;
+    --surface-hover: #242D3A;
+    --border: #2C3644;
+    --border-strong: #465569;
+    --text: #F0ECE2;
+    --text-muted: #A4AEBC;
+    --accent: #E5A93B;
+    --accent-soft: #2E2310;
+    --accent-text: #100C05;
+    --cursor: #7CB2E8;
+    --cursor-bg: #172433;
+    --danger: #E35D52;
+    --danger-bg: #361515;
+    --danger-text: #FFD9D5;
+    --ok: #52BF7D;
+    --ok-bg: #11291B;
+    --ok-text: #C8F5D8;
+    --bed-on-bg: #1D3145;
+    --bed-on-border: #6DA4D9;
+    --pad-active-bg: #3D2D11;
+    --pad-active-border: #F2BA52;
+    --focus: #8EC0F2;
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+  }
+
+  body.mode-night {
+    --bg: #060402;
+    --surface: #0F0A04;
+    --surface-2: #181006;
+    --surface-hover: #24180A;
+    --border: #3D2A10;
+    --border-strong: #66471C;
+    --text: #FFBF57;
+    --text-muted: #CD8F30;
+    --accent: #FFD27D;
+    --accent-soft: #2B1D08;
+    --accent-text: #0C0802;
+    --cursor: #FFA82E;
+    --cursor-bg: #261807;
+    --danger: #FF7847;
+    --danger-bg: #2E1207;
+    --danger-text: #FFD5BF;
+    --ok: #E8AB3A;
+    --ok-bg: #221606;
+    --ok-text: #FFE2A8;
+    --bed-on-bg: #2A1C09;
+    --bed-on-border: #FFBA49;
+    --pad-active-bg: #3D280A;
+    --pad-active-border: #FFD27D;
+    --focus: #FFD27D;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  input, select, textarea {
+    user-select: text;
+    -webkit-user-select: text;
+    font-family: inherit;
+  }
+
+  button, select, input {
+    color: inherit;
+    font: inherit;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Inline SVG Data URI Icons (masked to inherit currentColor cleanly in both themes) */
+  .ico {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    background-color: currentColor;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+  }
+  .ico-play { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 4v16l13-8z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 4v16l13-8z'/%3E%3C/svg%3E"); }
+  .ico-pause { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 4h4v16H6zm8 0h4v16h-4z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 4h4v16H6zm8 0h4v16h-4z'/%3E%3C/svg%3E"); }
+  .ico-next { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 4l10 8-10 8V4zm12 0h3v16h-3V4z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 4l10 8-10 8V4zm12 0h3v16h-3V4z'/%3E%3C/svg%3E"); }
+  .ico-duck { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3l3.5-3.5-1.4-1.4L15 10.6l-3.6-3.5-1.4 1.4 3.5 3.5-3.5 3.5 1.4 1.4 3.6-3.5 3.6 3.5 1.4-1.4z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3l3.5-3.5-1.4-1.4L15 10.6l-3.6-3.5-1.4 1.4 3.5 3.5-3.5 3.5 1.4 1.4 3.6-3.5 3.6 3.5 1.4-1.4z'/%3E%3C/svg%3E"); }
+  .ico-panic { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2L1 21h22L12 2zm1 14h-2v-2h2v2zm0-4h-2V8h2v4z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2L1 21h22L12 2zm1 14h-2v-2h2v2zm0-4h-2V8h2v4z'/%3E%3C/svg%3E"); }
+  .ico-moon { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z'/%3E%3C/svg%3E"); }
+  .ico-curtain { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4h18v2H3V4zm0 4h8v12H3V8zm10 0h8v12h-8V8z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4h18v2H3V4zm0 4h8v12H3V8zm10 0h8v12h-8V8z'/%3E%3C/svg%3E"); }
+  .ico-guest { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-4.4 0-8 2-8 4.5V20h16v-1.5c0-2.5-3.6-4.5-8-4.5z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-4.4 0-8 2-8 4.5V20h16v-1.5c0-2.5-3.6-4.5-8-4.5z'/%3E%3C/svg%3E"); }
+  .ico-sliders { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 6h16v2H4V6zm3 5h10v2H7v-2zm3 5h4v2h-4v-2z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 6h16v2H4V6zm3 5h10v2H7v-2zm3 5h4v2h-4v-2z'/%3E%3C/svg%3E"); }
+  .ico-check { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E"); }
+  .ico-x { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z'/%3E%3C/svg%3E"); }
+  .ico-reel { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1010 10A10 10 0 0012 2zm0 4a2 2 0 11-2 2 2 2 0 012-2zm-5 5a2 2 0 11-2 2 2 2 0 012-2zm5 7a2 2 0 112-2 2 2 0 01-2 2zm5-5a2 2 0 112-2 2 2 0 01-2 2z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1010 10A10 10 0 0012 2zm0 4a2 2 0 11-2 2 2 2 0 012-2zm-5 5a2 2 0 11-2 2 2 2 0 012-2zm5 7a2 2 0 112-2 2 2 0 01-2 2zm5-5a2 2 0 112-2 2 2 0 01-2 2z'/%3E%3C/svg%3E"); }
+
+  /* Full-Screen App Shell */
+  #app {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  /* TOP RAIL */
+  .rail {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    min-height: 54px;
+    z-index: 20;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .rail-left, .rail-center, .rail-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .rail-sep {
+    color: var(--border-strong);
+    user-select: none;
+  }
+  .reel-select {
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    min-height: 36px;
+    font-size: 13px;
+    font-weight: 600;
+    max-width: 220px;
+    cursor: pointer;
+  }
+  .reel-readonly {
+    display: none;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  body.mode-guest .reel-select { display: none; }
+  body.mode-guest .reel-readonly { display: inline; }
+
+  .reel-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .stripe-flag {
+    display: none;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--accent-text);
+    background: var(--accent);
+    padding: 2px 7px;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+  }
+  .stripe-flag.visible { display: inline-block; }
+
+  .state-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 3px 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .state-label[data-state="running"] {
+    background: var(--ok-bg);
+    border-color: var(--ok);
+    color: var(--ok-text);
+  }
+  .state-label[data-state="paused"] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .state-label[data-state="out"] {
+    background: var(--danger-bg);
+    border-color: var(--danger);
+    color: var(--danger-text);
+  }
+
+  .clock-readout {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text);
+    padding: 2px 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    min-width: 128px;
+    text-align: center;
+  }
+  body.mode-guest .clock-readout {
+    font-size: 28px;
+    min-width: 146px;
+  }
+
+  .dim-control {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .dim-control input[type="range"] {
+    width: 72px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .chip-btn {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 100ms ease, border-color 100ms ease, transform 80ms ease;
+  }
+  .chip-btn:hover { background: var(--surface-hover); }
+  .chip-btn:active { transform: scale(0.97); }
+  .chip-btn[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+  .guest-hold-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--bg);
+    transform-origin: left center;
+    transform: scaleX(0);
+    pointer-events: none;
+  }
+
+  /* WORKSPACE THREE-ZONE SPLIT */
+  .workspace {
+    position: relative;
+    display: grid;
+    grid-template-columns: 38% 62%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* LEFT 38%: CUE SHEET */
+  .sheet-zone {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-right: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .sheet-head strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .cue-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .cue-row {
+    display: grid;
+    grid-template-columns: 34px 82px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 54px;
+    padding: 8px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: background 90ms ease;
+  }
+  .cue-row:hover { background: var(--surface); }
+  .cue-row.is-current {
+    background: var(--cursor-bg);
+    box-shadow: inset 0 0 0 2px var(--cursor);
+  }
+  .cue-row.is-due-soon {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  .cue-row.is-due-now {
+    background: var(--accent);
+    color: var(--accent-text);
+    box-shadow: inset 0 0 0 2px var(--text);
+  }
+  .cue-row.is-due-now .cue-idx,
+  .cue-row.is-due-now .cue-tc,
+  .cue-row.is-due-now .cue-sub,
+  .cue-row.is-due-now .cue-delta {
+    color: var(--accent-text);
+  }
+  .cue-row.is-overdue:not(.is-fired) {
+    background: var(--danger-bg);
+    box-shadow: inset 0 0 0 1px var(--danger);
+  }
+  .cue-row.is-fired {
+    opacity: 0.5;
+  }
+  .cue-row.is-fired.is-current {
+    opacity: 0.85;
+  }
+  body.mode-guest .cue-row {
+    min-height: 66px;
+    padding: 12px 14px;
+    font-size: 16px;
+  }
+  .cue-idx {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .cue-tc {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .cue-main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .cue-title-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .cue-label {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cue-edited-tick {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .cue-pin-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--danger-text);
+    background: var(--danger-bg);
+    border: 1px solid var(--danger);
+    padding: 1px 4px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .cue-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cue-right {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    white-space: nowrap;
+  }
+  .cue-delta {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .cue-fired-mark {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .cue-empty {
+    padding: 24px 16px;
+    color: var(--text-muted);
+    text-align: center;
+    font-size: 13px;
+  }
+
+  /* OFFLINE CUE EDIT TRAY (completely hidden in Guest Mode per #9) */
+  .edit-tray {
+    flex-shrink: 0;
+    border-top: 1px solid var(--border-strong);
+    background: var(--surface);
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  body.mode-guest .edit-tray {
+    display: none !important;
+  }
+  .edit-tray-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .edit-lock-state {
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .edit-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .nudge-btn, .edit-btn {
+    min-height: 34px;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .nudge-btn { flex: 1; text-align: center; min-width: 40px; }
+  .nudge-btn:hover:not(:disabled), .edit-btn:hover:not(:disabled) {
+    background: var(--surface-hover);
+  }
+  .nudge-btn:disabled, .edit-btn:disabled, .edit-input:disabled, .edit-select:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .edit-btn-accent {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .edit-btn-danger {
+    border-color: var(--danger);
+    color: var(--danger-text);
+    background: var(--danger-bg);
+  }
+  .edit-input, .edit-select {
+    min-height: 34px;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 12px;
+  }
+  .edit-input { flex: 1; min-width: 110px; }
+  .edit-select { width: 108px; }
+  .pin-banner {
+    display: none;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--danger-text);
+    background: var(--danger-bg);
+    border: 1px solid var(--danger);
+    border-radius: var(--radius-sm);
+    padding: 4px 8px;
+  }
+  .pin-banner.visible { display: block; }
+
+  /* RIGHT 62%: BED ROW + 4x3 FOLEY PAD GRID */
+  .perf-zone {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px 12px;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  .bed-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .bed-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    min-height: 62px;
+    padding: 8px 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: background 90ms ease, border-color 90ms ease, transform 70ms ease;
+  }
+  .bed-btn:hover:not(:disabled) { background: var(--surface-2); }
+  .bed-btn:active:not(:disabled) { transform: scale(0.985); }
+  .bed-btn[aria-pressed="true"] {
+    background: var(--bed-on-bg);
+    border-color: var(--bed-on-border);
+    box-shadow: inset 0 0 0 1px var(--bed-on-border);
+  }
+  .bed-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  body.mode-guest .bed-btn {
+    min-height: 76px;
+    padding: 10px 14px;
+  }
+  .bed-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .bed-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  body.mode-guest .bed-name { font-size: 17px; }
+
+  .pad-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(3, minmax(96px, 1fr));
+    gap: 10px;
+  }
+  .pad-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    min-height: 96px;
+    min-width: 96px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    touch-action: none;
+    transition: transform 60ms ease, background 80ms ease, border-color 80ms ease;
+  }
+  .pad-btn:hover { background: var(--surface-hover); }
+  .pad-btn.is-firing {
+    background: var(--pad-active-bg);
+    border-color: var(--pad-active-border);
+    box-shadow: inset 0 0 0 2px var(--pad-active-border);
+    transform: scale(0.985);
+  }
+  .pad-btn.is-cued:not(.is-firing) {
+    border-color: var(--cursor);
+    box-shadow: inset 0 0 0 1px var(--cursor);
+  }
+  .pad-head {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .pad-key {
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .pad-behav {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .pad-behav[data-b="hold"] { color: var(--accent); }
+  .pad-behav[data-b="ring"] { color: var(--cursor); }
+  .pad-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.15;
+  }
+  body.mode-guest .pad-name { font-size: 21px; }
+  .pad-foot {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .pad-voices {
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* CURTAIN VEIL (hides sheet and pads, leaves top rail & bottom transport) */
+  .curtain-veil {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background: var(--bg);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+    padding: 24px;
+  }
+  body.mode-curtain .curtain-veil {
+    display: flex;
+  }
+  .curtain-title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .curtain-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    max-width: 420px;
+  }
+
+  /* BOTTOM TRANSPORT BAR */
+  .transport {
+    display: grid;
+    grid-template-columns: auto 1.3fr auto auto 190px;
+    align-items: stretch;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    min-height: 82px;
+    z-index: 20;
+  }
+  body.mode-guest .transport {
+    min-height: 94px;
+    gap: 12px;
+  }
+  .t-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 58px;
+    padding: 0 18px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 70ms ease, background 90ms ease, border-color 90ms ease;
+  }
+  .t-btn:hover:not(:disabled) { background: var(--surface-hover); }
+  .t-btn:active:not(:disabled) { transform: scale(0.98); }
+  .t-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  body.mode-guest .t-btn {
+    font-size: 18px;
+    min-height: 70px;
+    padding: 0 22px;
+  }
+  .t-btn-start[data-running="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .t-btn-next {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+    font-size: 17px;
+  }
+  .t-btn-next:hover:not(:disabled) { filter: brightness(1.06); background: var(--accent); }
+  .t-btn-duck[aria-pressed="true"] {
+    background: var(--bed-on-bg);
+    border-color: var(--bed-on-border);
+    color: var(--text);
+  }
+  .t-btn-panic {
+    background: var(--danger-bg);
+    border-color: var(--danger);
+    color: var(--danger-text);
+  }
+  .t-btn-panic:hover { filter: brightness(1.12); background: var(--danger-bg); }
+  .t-btn-panic.is-panicking {
+    background: var(--danger);
+    color: #fff;
+  }
+
+  /* METER & STATUS BLOCK */
+  .meter-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 5px;
+    padding: 6px 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    min-width: 0;
+  }
+  .meter-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .clip-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+  }
+  .clip-btn.is-clipped {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #FFFFFF;
+  }
+  .meter-track {
+    position: relative;
+    height: 12px;
+    background: var(--surface-2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .meter-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--ok);
+    transform-origin: left center;
+    transform: scaleX(0);
+    will-change: transform;
+  }
+  .meter-fill.is-hot { background: var(--accent); }
+  .meter-fill.is-clip { background: var(--danger); }
+  .status-line {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* SLIDE-OVER OUTPUT & SHOW DRAWER */
+  .drawer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(0, 0, 0, 0.62);
+    justify-content: flex-end;
+  }
+  .drawer-backdrop.open { display: flex; }
+  .drawer {
+    width: min(460px, 94vw);
+    height: 100%;
+    background: var(--surface);
+    border-left: 1px solid var(--border-strong);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .drawer-head h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .panel-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-section:last-child { border-bottom: 0; }
+  .section-title {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .field-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .field label {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .field-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .ctrl-select, .ctrl-num {
+    width: 100%;
+    min-height: 38px;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+  }
+  .seg-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .seg-btn {
+    min-height: 38px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .seg-btn[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .action-btn:hover:not(:disabled) { background: var(--surface-hover); }
+  .action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .action-btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+  .action-btn-primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.06); }
+  .action-btn[aria-pressed="true"] {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
+  }
+  .import-box {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    font-size: 13px;
+  }
+  .import-box.visible { display: flex; }
+  .import-box.is-error {
+    border-color: var(--danger);
+    background: var(--danger-bg);
+    color: var(--danger-text);
+  }
+  .import-box.is-ready {
+    border-color: var(--ok);
+    background: var(--ok-bg);
+    color: var(--ok-text);
+  }
+  .import-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  /* FULL-SCREEN OVERLAYS: START, PREFLIGHT, INTERVAL */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow-y: auto;
+  }
+  .overlay.hidden { display: none; }
+  .overlay-card {
+    width: min(640px, 100%);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .overlay-kicker {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+  .overlay-title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  .overlay-desc {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .start-trigger {
+    min-height: 76px;
+    width: 100%;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--accent);
+    background: var(--accent);
+    color: var(--accent-text);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+  .start-trigger:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* PREFLIGHT LIST */
+  .pf-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .pf-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .pf-item:last-child { border-bottom: 0; }
+  .pf-name { font-weight: 600; font-size: 14px; }
+  .pf-detail { font-size: 12px; color: var(--text-muted); }
+  .pf-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+  }
+  .pf-status.pass {
+    background: var(--ok-bg);
+    color: var(--ok-text);
+    border: 1px solid var(--ok);
+  }
+  .pf-status.fail {
+    background: var(--danger-bg);
+    color: var(--danger-text);
+    border: 1px solid var(--danger);
+  }
+  .pf-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .pf-arm {
+    flex: 1;
+    min-height: 54px;
+    font-size: 16px;
+  }
+  .pf-escape {
+    min-height: 54px;
+    padding: 0 18px;
+  }
+
+  /* INTERVAL OVERLAY */
+  .interval-next {
+    padding: 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .interval-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .interval-actions .action-btn {
+    flex: 1;
+    min-height: 58px;
+    font-size: 16px;
+  }
+
+  /* GLOBAL DIM SCRIM */
+  #dim-scrim {
+    position: fixed;
+    inset: 0;
+    background: #000000;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 900;
+  }
+
+  /* Portrait / narrow fallback */
+  @media (max-width: 820px) {
+    .workspace {
+      grid-template-columns: 1fr;
+      grid-template-rows: 42% 58%;
+    }
+    .sheet-zone {
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .transport {
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      grid-template-rows: auto auto;
+    }
+    .meter-box {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
 </head>
 <body>
-<div id="preflight" class="preflight" role="dialog" aria-modal="true" aria-labelledby="pfh">
-  <h1 id="pfh">Preflight</h1>
-  <p class="pfsub">Run before the doors open.</p>
-  <ul id="pfList" class="pflist"></ul>
-  <div class="pfrow">
-    <button id="pfRun" class="btn go" disabled>Arm show</button>
-    <button id="pfForce" class="btn">Run anyway</button>
-  </div>
-</div>
 
-<div id="app" class="app" hidden>
-  <header class="rail">
-    <span class="tag" id="reelTag">reel 1 · 50 ft · 18 fps</span>
-    <span class="tag" id="stripeTag" hidden>stripe · 24 fps</span>
-    <span class="tag hot" id="stateTag">idle</span>
-    <span class="clock" id="clock">00:00:00</span>
-    <button id="btnOut" class="chip" aria-label="Output settings">out</button>
-    <button id="btnNight" class="chip" aria-label="Night mode">night</button>
-    <button id="btnCurtain" class="chip" aria-label="Curtain mode">curtain</button>
-    <input id="dim" class="dim" type="range" min="0" max="80" value="45" aria-label="Screen dim">
-    <button id="btnGuest" class="chip" aria-label="Guest mode">guest</button>
+<div id="app" aria-hidden="true">
+  <!-- TOP RAIL -->
+  <header class="rail" role="banner">
+    <div class="rail-left">
+      <span class="brand">CUE GATE</span>
+      <span class="rail-sep" aria-hidden="true">/</span>
+      <select id="reel-select" class="reel-select" aria-label="Select reel"></select>
+      <span id="reel-readonly" class="reel-readonly"></span>
+      <div class="reel-meta mono" id="reel-meta"></div>
+      <span id="stripe-flag" class="stripe-flag" aria-live="off">STRIPE · 24FPS · BED MUTED</span>
+    </div>
+
+    <div class="rail-center">
+      <span id="state-label" class="state-label mono" data-state="idle">IDLE</span>
+      <div id="clock-readout" class="clock-readout mono" aria-label="Reel clock">00:00:00</div>
+    </div>
+
+    <div class="rail-right">
+      <label class="dim-control" for="dim-slider">
+        <span>Dim</span>
+        <input id="dim-slider" type="range" min="0" max="75" value="0" aria-label="Screen dimmer percentage" />
+      </label>
+      <button id="btn-night" class="chip-btn" type="button" aria-pressed="false" aria-label="Toggle night amber mode">
+        <span class="ico ico-moon" aria-hidden="true"></span><span>Night</span>
+      </button>
+      <button id="btn-curtain" class="chip-btn" type="button" aria-pressed="false" aria-label="Toggle curtain mode">
+        <span class="ico ico-curtain" aria-hidden="true"></span><span>Curtain</span>
+      </button>
+      <button id="btn-guest" class="chip-btn" type="button" aria-pressed="false" aria-label="Toggle guest mode, hold to exit when active">
+        <span class="ico ico-guest" aria-hidden="true"></span><span id="guest-btn-label">Guest</span>
+        <span id="guest-hold-bar" class="guest-hold-bar" aria-hidden="true"></span>
+      </button>
+      <button id="btn-output" class="chip-btn" type="button" aria-expanded="false" aria-controls="output-drawer" aria-label="Open output and show panel">
+        <span class="ico ico-sliders" aria-hidden="true"></span><span>Output</span>
+      </button>
+    </div>
   </header>
 
-  <section class="sheetwrap">
-    <div class="sect"><span>cue sheet</span><span id="left">—</span></div>
-    <ol id="sheet" class="sheet" tabindex="0" aria-label="Cue sheet"></ol>
-    <div class="nudge" id="nudge" aria-label="Nudge cues">
-      <button data-n="-10">−10</button><button data-n="-5">−5</button>
-      <button data-n="-1">−1</button><button data-n="1">+1</button>
-      <button data-n="5">+5</button><button data-n="10">+10</button>
-      <button id="btnHere" class="wide">to here</button>
+  <!-- THREE-ZONE WORKSPACE -->
+  <main class="workspace">
+    <!-- LEFT 38%: CUE SHEET -->
+    <section class="sheet-zone" aria-label="Cue sheet">
+      <div class="sheet-head">
+        <span id="sheet-summary"><strong>Cue Sheet</strong></span>
+        <span id="sheet-duration" class="mono"></span>
+      </div>
+
+      <ul id="cue-list" class="cue-list" role="list"></ul>
+
+      <!-- OFFLINE CUE EDIT TRAY (hidden in Guest Mode; locked while running) -->
+      <div id="edit-tray" class="edit-tray" aria-label="Offline cue editor">
+        <div class="edit-tray-note">
+          <span>Tap row moves cursor only (clock unchanged). Use Retime for clock.</span>
+          <span id="edit-lock-state" class="edit-lock-state">EDIT READY</span>
+        </div>
+        <div id="pin-banner" class="pin-banner mono" role="status"></div>
+        <div class="edit-row">
+          <button type="button" class="nudge-btn mono" data-nudge="-10" aria-label="Nudge selected cue back 10 frames">-10f</button>
+          <button type="button" class="nudge-btn mono" data-nudge="-5" aria-label="Nudge selected cue back 5 frames">-5f</button>
+          <button type="button" class="nudge-btn mono" data-nudge="-1" aria-label="Nudge selected cue back 1 frame">-1f</button>
+          <button type="button" class="nudge-btn mono" data-nudge="1" aria-label="Nudge selected cue forward 1 frame">+1f</button>
+          <button type="button" class="nudge-btn mono" data-nudge="5" aria-label="Nudge selected cue forward 5 frames">+5f</button>
+          <button type="button" class="nudge-btn mono" data-nudge="10" aria-label="Nudge selected cue forward 10 frames">+10f</button>
+          <button id="btn-retime" type="button" class="edit-btn edit-btn-accent" aria-label="Retime selected cue to current clock position">Retime to Clock</button>
+        </div>
+        <div class="edit-row">
+          <input id="edit-label-input" class="edit-input" type="text" placeholder="Cue label" aria-label="Edit selected cue label" />
+          <select id="edit-pad-select" class="edit-select" aria-label="Reassign selected cue pad"></select>
+          <button id="btn-insert-cue" type="button" class="edit-btn" aria-label="Insert new cue">+ Insert</button>
+          <button id="btn-delete-cue" type="button" class="edit-btn edit-btn-danger" aria-label="Delete selected cue">Delete</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT 62%: BED ROW + 4x3 FOLEY PAD GRID -->
+    <section class="perf-zone" aria-label="Foley pads and ambient beds">
+      <div id="bed-strip" class="bed-strip" role="group" aria-label="Ambient bed loops"></div>
+      <div id="pad-grid" class="pad-grid" role="group" aria-label="Twelve foley pads"></div>
+    </section>
+
+    <!-- CURTAIN MODE VEIL -->
+    <div id="curtain-veil" class="curtain-veil" aria-hidden="true">
+      <div class="curtain-title">CURTAIN ACTIVE</div>
+      <div class="curtain-sub">Cue sheet and foley pads are veiled for booth darkness. Transport controls, Duck, Next, and Panic remain live below.</div>
     </div>
-  </section>
+  </main>
 
-  <section class="bank">
-    <div class="sect"><span>bed · loops</span><span id="bedcount">0</span></div>
-    <div id="beds" class="beds"></div>
-    <div class="sect"><span>foley · hold = sustain</span><span>soft release</span></div>
-    <div id="foley" class="foley"></div>
-  </section>
+  <!-- BOTTOM TRANSPORT BAR -->
+  <footer class="transport" role="contentinfo">
+    <button id="btn-start-pause" type="button" class="t-btn t-btn-start" data-running="false" aria-label="Start reel clock">
+      <span id="ico-start-pause" class="ico ico-play" aria-hidden="true"></span>
+      <span id="lbl-start-pause">START</span>
+    </button>
 
-  <footer class="transport">
-    <button id="btnPanic" class="btn panic">PANIC</button>
-    <button id="btnDuck" class="btn duck">Duck</button>
-    <button id="btnStart" class="btn next">START</button>
-    <button id="btnNext" class="btn">Next cue</button>
-    <div class="meter"><i id="met"></i></div>
+    <button id="btn-next" type="button" class="t-btn t-btn-next" aria-label="Fire current cue and advance (Enter)">
+      <span class="ico ico-next" aria-hidden="true"></span>
+      <span id="lbl-next">NEXT CUE</span>
+    </button>
+
+    <button id="btn-duck" type="button" class="t-btn t-btn-duck" aria-pressed="false" aria-label="Duck bed bus by 8 dB (X)">
+      <span class="ico ico-duck" aria-hidden="true"></span>
+      <span>DUCK -8dB</span>
+    </button>
+
+    <button id="btn-panic" type="button" class="t-btn t-btn-panic" aria-label="Panic fade all audio in 400 milliseconds (Space)">
+      <span class="ico ico-panic" aria-hidden="true"></span>
+      <span>PANIC</span>
+    </button>
+
+    <div class="meter-box" aria-label="Output level meter">
+      <div class="meter-top mono">
+        <span id="meter-db">-inf dBFS</span>
+        <button id="btn-clip" type="button" class="clip-btn" aria-label="Output clip indicator, normal">CLIP</button>
+      </div>
+      <div class="meter-track" aria-hidden="true">
+        <div id="meter-fill" class="meter-fill"></div>
+      </div>
+      <div id="status-live" class="status-line" role="status" aria-live="polite" aria-atomic="true">Ready</div>
+    </div>
   </footer>
 </div>
 
-<div id="interval" class="overlay" hidden>
-  <h2>Interval</h2>
-  <p id="ivNext"></p>
-  <button id="ivGo" class="btn go">Load next reel</button>
-</div>
+<!-- OUTPUT & SHOW MANAGEMENT SLIDE-OVER DRAWER -->
+<div id="output-drawer" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+  <div class="drawer">
+    <div class="drawer-head">
+      <h2 id="drawer-title">Output &amp; Show Control</h2>
+      <button id="btn-close-output" type="button" class="chip-btn" aria-label="Close output panel">
+        <span class="ico ico-x" aria-hidden="true"></span><span>Close</span>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <div class="panel-section">
+        <h3 class="section-title">Audio Output Routing</h3>
+        <div class="field">
+          <label for="device-select">Output Device</label>
+          <select id="device-select" class="ctrl-select" aria-label="Audio output device"></select>
+          <span id="device-note" class="field-hint"></span>
+        </div>
 
-<div id="out" class="overlay" hidden>
-  <h2>Output</h2>
-  <label>Device<select id="dev"><option value="">system default</option></select></label>
-  <label>Channel<select id="chan"><option value="stereo">stereo</option><option value="mono">mono sum</option></select></label>
-  <label>Trim <output id="trimV">−6 dB</output><input id="trim" type="range" min="-24" max="0" value="-6"></label>
-  <label>Limiter<select id="lim"><option value="1">on</option><option value="0">off</option></select></label>
-  <label>Offset ms<input id="off" type="number" value="-120" step="10" min="-300" max="300"></label>
-  <label>Storage <output id="quota">—</output></label>
-  <div class="pfrow">
-    <button id="tone" class="btn">1 kHz −18</button>
-    <button id="saveShow" class="btn">Save show file</button>
-    <button id="closeOut" class="btn go">Done</button>
+        <div class="field">
+          <label>Channel Mode</label>
+          <div class="seg-group" role="group" aria-label="Channel mode">
+            <button id="btn-ch-stereo" type="button" class="seg-btn" aria-pressed="true">Stereo</button>
+            <button id="btn-ch-mono" type="button" class="seg-btn" aria-pressed="false">Mono-Sum</button>
+          </div>
+          <span class="field-hint">Mono-Sum routes via splitter, 0.5x pair, and merger for DI feeds.</span>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="trim-slider">Master Trim</label>
+            <span id="trim-readout" class="mono">-6.0 dB</span>
+          </div>
+          <input id="trim-slider" type="range" min="-24" max="6" step="0.5" value="-6" aria-label="Master trim in decibels" />
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="btn-limiter">Output Limiter (12:1, -6 dB)</label>
+            <button id="btn-limiter" type="button" class="chip-btn" aria-pressed="true">ON</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="offset-input">Schedule Offset (ms)</label>
+            <span class="field-hint mono">Applied at trigger time</span>
+          </div>
+          <input id="offset-input" class="ctrl-num mono" type="number" min="0" max="500" step="1" value="0" aria-label="Trigger schedule offset in milliseconds" />
+        </div>
+
+        <div class="field">
+          <button id="btn-test-tone" type="button" class="action-btn" aria-pressed="false">1 kHz -18 dBFS Test Tone: OFF</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h3 class="section-title">Show File (.cuegate.json)</h3>
+        <div class="field-row">
+          <button id="btn-save-json" type="button" class="action-btn action-btn-primary" style="flex:1">Save .cuegate.json</button>
+          <button id="btn-load-json" type="button" class="action-btn" style="flex:1">Load .cuegate.json</button>
+          <input id="file-json-input" type="file" accept=".json,.cuegate.json,application/json" hidden />
+        </div>
+        <div id="import-box" class="import-box" role="region" aria-live="polite"></div>
+        <span id="scratch-status" class="field-hint"></span>
+        <button id="btn-reset-demo" type="button" class="action-btn">Restore Built-In Demo Programme</button>
+      </div>
+
+      <div class="panel-section">
+        <h3 class="section-title">Offline Storage Estimate</h3>
+        <div id="storage-estimate" class="field-hint mono">Checking storage...</div>
+      </div>
+    </div>
   </div>
 </div>
 
-<div id="veil" class="veil"></div>
-<script src="app.js"></script>
+<!-- INITIALIZATION OVERLAY: SINGLE START TRIGGER -->
+<div id="start-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="start-title">
+  <div class="overlay-card">
+    <div class="overlay-kicker">Cue Gate · Offline Foley Console</div>
+    <h1 id="start-title" class="overlay-title">Live 8mm &amp; Super 8 Projection Desk</h1>
+    <p id="start-audio-check" class="overlay-desc">Verifying Web Audio API availability...</p>
+    <button id="btn-init-start" type="button" class="start-trigger" disabled>START</button>
+    <p class="overlay-desc mono" style="font-size:12px">Single tap unlocks iPad Web Audio, generates all synthetic foley &amp; bed buffers into RAM, and runs booth preflight.</p>
+  </div>
+</div>
+
+<!-- FULL-SCREEN PREFLIGHT CHECKLIST -->
+<div id="preflight-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pf-title">
+  <div class="overlay-card">
+    <div class="overlay-kicker">Booth Preflight Verification</div>
+    <h1 id="pf-title" class="overlay-title">System Checks</h1>
+    <ul id="pf-list" class="pf-list"></ul>
+    <div class="pf-actions">
+      <button id="btn-arm" type="button" class="action-btn action-btn-primary pf-arm" disabled>Arm Console</button>
+      <button id="btn-run-anyway" type="button" class="action-btn pf-escape">Run anyway</button>
+    </div>
+  </div>
+</div>
+
+<!-- REEL-END INTERVAL OVERLAY (NEVER AUTO-ADVANCES) -->
+<div id="interval-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="interval-title">
+  <div class="overlay-card">
+    <div class="overlay-kicker">Reel Complete · Audio Silenced</div>
+    <h1 id="interval-title" class="overlay-title">Interval</h1>
+    <p id="interval-completed" class="overlay-desc"></p>
+    <div class="interval-next">
+      <div class="overlay-kicker">Up Next</div>
+      <div id="interval-next-title" style="font-size:20px;font-weight:700"></div>
+      <div id="interval-next-meta" class="mono field-hint"></div>
+    </div>
+    <div class="interval-actions">
+      <button id="btn-interval-next" type="button" class="action-btn action-btn-primary">Load Next Reel</button>
+      <button id="btn-interval-replay" type="button" class="action-btn">Replay Current Reel</button>
+    </div>
+  </div>
+</div>
+
+<!-- GLOBAL DIMMING SCRIM -->
+<div id="dim-scrim" aria-hidden="true"></div>
+
+<script>
+"use strict";
+
+(function () {
+  /* ============================================================================
+   * 1. PAD DEFINITIONS & BUILT-IN DEMO PROGRAMME (3 reels, ~8 cues each, 1 striped)
+   * ============================================================================ */
+  const PAD_DEFS = [
+    { id: "boots",  name: "Boots",  behaviour: "retrigger", key: "1" },
+    { id: "handle", name: "Handle", behaviour: "retrigger", key: "2" },
+    { id: "slam",   name: "Slam",   behaviour: "retrigger", key: "3" },
+    { id: "glass",  name: "Glass",  behaviour: "ring",      key: "4" },
+    { id: "chair",  name: "Chair",  behaviour: "retrigger", key: "5" },
+    { id: "match",  name: "Match",  behaviour: "retrigger", key: "6" },
+    { id: "paper",  name: "Paper",  behaviour: "retrigger", key: "7" },
+    { id: "fall",   name: "Fall",   behaviour: "retrigger", key: "8" },
+    { id: "pour",   name: "Pour",   behaviour: "hold",      key: "9" },
+    { id: "creak",  name: "Creak",  behaviour: "hold",      key: "0" },
+    { id: "wind",   name: "Wind",   behaviour: "hold",      key: "-" },
+    { id: "phone",  name: "Phone",  behaviour: "ring",      key: "=" }
+  ];
+
+  const PAD_BY_ID = new Map(PAD_DEFS.map((p) => [p.id, p]));
+  const DEFAULT_BANK = PAD_DEFS.map((p) => p.id);
+
+  const BED_TYPES = ["bed-room", "bed-harbour", "bed-rain", "bed-hum"];
+
+  function createDemoProgramme() {
+    return {
+      version: 1,
+      title: "Autumn Small-Gauge Screening",
+      reels: [
+        {
+          id: "reel-1",
+          title: "Harbour Fog (1967)",
+          gauge: "s8",
+          footage: 50,
+          fps: 18,
+          stripe: false,
+          beds: [
+            { id: "bed-room", label: "Room Tone" },
+            { id: "bed-harbour", label: "Harbour Air" },
+            { id: "bed-rain", label: "Pier Drizzle" }
+          ],
+          bank: DEFAULT_BANK.slice(),
+          cues: [
+            { t: 4.0,   p: 10, x: "Pier mist gust (hold)",          fired: false },
+            { t: 16.5,  p: 0,  x: "Dockside boots enter frame",     fired: false },
+            { t: 31.0,  p: 1,  x: "Boathouse brass latch",          fired: false },
+            { t: 52.0,  p: 9,  x: "Heavy timber door creak",        fired: false },
+            { t: 78.5,  p: 5,  x: "Strike lantern match",           fired: false },
+            { t: 108.0, p: 3,  x: "Set bottle on zinc counter",     fired: false },
+            { t: 146.0, p: 8,  x: "Pour thermos tea (hold)",        fired: false },
+            { t: 182.0, p: 2,  x: "Shutter slams on close-up",      fired: false }
+          ]
+        },
+        {
+          id: "reel-2",
+          title: "The Stairwell",
+          gauge: "r8",
+          footage: 45,
+          fps: 18,
+          stripe: false,
+          beds: [
+            { id: "bed-room", label: "Hallway Air" },
+            { id: "bed-hum", label: "Fluorescent Hum" },
+            { id: "bed-rain", label: "Courtyard Rain" }
+          ],
+          bank: DEFAULT_BANK.slice(),
+          cues: [
+            { t: 3.5,   p: 0,  x: "Landing footsteps slow",         fired: false },
+            { t: 19.0,  p: 6,  x: "Letter slipped under threshold", fired: false },
+            { t: 38.0,  p: 11, x: "Hall rotary phone rings",        fired: false },
+            { t: 64.0,  p: 4,  x: "Kitchen chair dragged back",     fired: false },
+            { t: 92.5,  p: 1,  x: "Key turns in deadbolt",          fired: false },
+            { t: 121.0, p: 9,  x: "Fourth stair tread creaks",      fired: false },
+            { t: 154.0, p: 7,  x: "Parcel drops on slate floor",    fired: false },
+            { t: 186.0, p: 2,  x: "Street door latches shut",       fired: false }
+          ]
+        },
+        {
+          id: "reel-3",
+          title: "Foundry Line (Mag Stripe)",
+          gauge: "s8",
+          footage: 60,
+          fps: 24,
+          stripe: true,
+          beds: [
+            { id: "bed-room", label: "Booth Tone" },
+            { id: "bed-hum", label: "Motor Hum" },
+            { id: "bed-harbour", label: "Yard Air" }
+          ],
+          bank: DEFAULT_BANK.slice(),
+          cues: [
+            { t: 5.0,   p: 2,  x: "Loading gate bolts down",        fired: false },
+            { t: 22.0,  p: 0,  x: "Foreman crosses catwalk",        fired: false },
+            { t: 41.5,  p: 11, x: "Dispatch bell in booth",         fired: false },
+            { t: 66.0,  p: 6,  x: "Clipboard manifest flip",        fired: false },
+            { t: 94.0,  p: 3,  x: "Inspection gauge tap",           fired: false },
+            { t: 118.5, p: 4,  x: "Stool pushed from bench",        fired: false },
+            { t: 144.0, p: 7,  x: "Crate drops off rollers",        fired: false },
+            { t: 168.0, p: 1,  x: "Breaker switch throw",           fired: false }
+          ]
+        }
+      ]
+    };
+  }
+
+  /* ============================================================================
+   * 2. FILM GAUGE & TIMECODE HELPERS
+   * ============================================================================ */
+  function getFramesPerFoot(gauge) {
+    return gauge === "r8" ? 80 : 72;
+  }
+
+  function getEffectiveFps(reel) {
+    return reel.stripe ? 24 : reel.fps;
+  }
+
+  function getTotalFrames(reel) {
+    return Math.max(1, Math.round(reel.footage * getFramesPerFoot(reel.gauge)));
+  }
+
+  function getReelDurationSec(reel) {
+    return getTotalFrames(reel) / getEffectiveFps(reel);
+  }
+
+  function formatFramesToTC(totalFrames, fps) {
+    const f = Math.max(0, Math.round(totalFrames));
+    const ff = f % fps;
+    const totalSec = Math.floor(f / fps);
+    const ss = totalSec % 60;
+    const mm = Math.floor(totalSec / 60);
+    return (
+      String(mm).padStart(2, "0") + ":" +
+      String(ss).padStart(2, "0") + ":" +
+      String(ff).padStart(2, "0")
+    );
+  }
+
+  function formatSecToTC(sec, fps) {
+    return formatFramesToTC(Math.round(Math.max(0, sec) * fps), fps);
+  }
+
+  function formatGapSec(sec) {
+    const s = Math.max(0, sec);
+    const m = Math.floor(s / 60);
+    const rem = (s - m * 60).toFixed(1);
+    return m > 0 ? m + "m " + rem + "s" : rem + "s";
+  }
+
+  function dbToGain(db) {
+    return Math.pow(10, db / 20);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function cloneCleanProgramme(prog) {
+    return {
+      version: prog.version || 1,
+      title: String(prog.title || "Cue Gate Show"),
+      reels: prog.reels.map((r) => ({
+        id: r.id,
+        title: r.title,
+        gauge: r.gauge,
+        footage: r.footage,
+        fps: r.stripe ? 24 : r.fps,
+        stripe: Boolean(r.stripe),
+        beds: r.beds.map((b) => ({ id: b.id, label: b.label })),
+        bank: r.bank.slice(),
+        cues: r.cues.map((c) => ({
+          t: Number(c.t),
+          p: Number(c.p),
+          x: String(c.x),
+          fired: Boolean(c.fired),
+          edited: Boolean(c.edited)
+        }))
+      }))
+    };
+  }
+
+  function serializeForExport(prog) {
+    return JSON.stringify({
+      version: prog.version || 1,
+      title: String(prog.title || "Cue Gate Show"),
+      reels: prog.reels.map((r) => ({
+        id: r.id,
+        title: r.title,
+        gauge: r.gauge,
+        footage: r.footage,
+        fps: r.stripe ? 24 : r.fps,
+        stripe: Boolean(r.stripe),
+        beds: r.beds.map((b) => ({ id: b.id, label: b.label })),
+        bank: r.bank.slice(),
+        cues: r.cues.map((c) => ({
+          t: Number(Number(c.t).toFixed(4)),
+          p: Number(c.p),
+          x: String(c.x),
+          fired: false
+        }))
+      }))
+    }, null, 2);
+  }
+
+  /* ============================================================================
+   * 3. INDEXEDDB SCRATCH PERSISTENCE (Programme JSON only — never audio)
+   * ============================================================================ */
+  const IDB_NAME = "cuegate-scratch-v1";
+  const IDB_STORE = "programmes";
+  const IDB_KEY = "working";
+
+  function openScratchDB() {
+    return new Promise((resolve, reject) => {
+      if (!("indexedDB" in window)) {
+        reject(new Error("IndexedDB unavailable"));
+        return;
+      }
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error("IDB open failed"));
+    });
+  }
+
+  async function saveScratchProgramme(prog, sourceLabel) {
+    try {
+      const db = await openScratchDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put({
+          programme: cloneCleanProgramme(prog),
+          savedAt: Date.now(),
+          sourceLabel: sourceLabel || "Scratch copy"
+        }, IDB_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function loadScratchProgramme() {
+    try {
+      const db = await openScratchDB();
+      const record = await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readonly");
+        const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+      db.close();
+      return record;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function clearScratchProgramme() {
+    try {
+      const db = await openScratchDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).delete(IDB_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    } catch (_) {}
+  }
+
+  /* ============================================================================
+   * 4. LINE-TRACKING JSON PARSER & TRANSACTIONAL .cuegate.json VALIDATOR (#7)
+   * ============================================================================ */
+  function offsetToLineCol(text, offset) {
+    const safeOffset = Math.max(0, Math.min(text.length, offset));
+    let line = 1;
+    let lastNewline = -1;
+    for (let i = 0; i < safeOffset; i++) {
+      if (text.charCodeAt(i) === 10) {
+        line++;
+        lastNewline = i;
+      }
+    }
+    return { line, col: safeOffset - lastNewline };
+  }
+
+  function extractJsonSyntaxLine(text, err) {
+    const msg = err && err.message ? String(err.message) : "";
+    const posMatch = msg.match(/position\s+(\d+)/i);
+    if (posMatch) {
+      const loc = offsetToLineCol(text, Number(posMatch[1]));
+      return { line: loc.line, col: loc.col, detail: msg.replace(/at position \d+/i, "at line " + loc.line + ", col " + loc.col) };
+    }
+    const lineMatch = msg.match(/line\s+(\d+)/i);
+    if (lineMatch) {
+      return { line: Number(lineMatch[1]), col: 1, detail: msg };
+    }
+    return null;
+  }
+
+  /* Lightweight recursive-descent JSON parser that tracks 1-based line numbers
+     for every node so syntax AND schema errors always report exact line numbers. */
+  function parseJsonWithLines(text) {
+    let i = 0;
+    const len = text.length;
+
+    function skipWS() {
+      while (i < len) {
+        const c = text.charCodeAt(i);
+        if (c === 32 || c === 9 || c === 10 || c === 13) i++;
+        else break;
+      }
+    }
+
+    function fail(reason, pos) {
+      const loc = offsetToLineCol(text, pos === undefined ? i : pos);
+      const err = new Error("Line " + loc.line + " (col " + loc.col + "): " + reason);
+      err.line = loc.line;
+      throw err;
+    }
+
+    function parseString() {
+      const start = i;
+      if (text.charCodeAt(i) !== 34) fail("Expected string", start);
+      i++;
+      let out = "";
+      while (i < len) {
+        const ch = text[i];
+        const code = text.charCodeAt(i);
+        if (ch === '"') {
+          i++;
+          return { type: "string", value: out, line: offsetToLineCol(text, start).line };
+        }
+        if (code < 32) fail("Unescaped control character in string", i);
+        if (ch === "\\") {
+          i++;
+          if (i >= len) fail("Unterminated escape sequence", i);
+          const esc = text[i];
+          if (esc === '"' || esc === "\\" || esc === "/") { out += esc; i++; }
+          else if (esc === "b") { out += "\b"; i++; }
+          else if (esc === "f") { out += "\f"; i++; }
+          else if (esc === "n") { out += "\n"; i++; }
+          else if (esc === "r") { out += "\r"; i++; }
+          else if (esc === "t") { out += "\t"; i++; }
+          else if (esc === "u") {
+            const hex = text.slice(i + 1, i + 5);
+            if (!/^[0-9a-fA-F]{4}$/.test(hex)) fail("Invalid unicode escape", i);
+            out += String.fromCharCode(parseInt(hex, 16));
+            i += 5;
+          } else {
+            fail("Invalid escape character '\\" + esc + "'", i);
+          }
+        } else {
+          out += ch;
+          i++;
+        }
+      }
+      fail("Unterminated string", start);
+    }
+
+    function parseNumber() {
+      const start = i;
+      if (text[i] === "-") i++;
+      if (i >= len) fail("Unexpected end of number", start);
+      if (text[i] === "0") {
+        i++;
+      } else if (text[i] >= "1" && text[i] <= "9") {
+        while (i < len && text[i] >= "0" && text[i] <= "9") i++;
+      } else {
+        fail("Invalid number syntax", start);
+      }
+      if (text[i] === ".") {
+        i++;
+        if (i >= len || text[i] < "0" || text[i] > "9") fail("Expected digit after decimal point", i);
+        while (i < len && text[i] >= "0" && text[i] <= "9") i++;
+      }
+      if (text[i] === "e" || text[i] === "E") {
+        i++;
+        if (text[i] === "+" || text[i] === "-") i++;
+        if (i >= len || text[i] < "0" || text[i] > "9") fail("Expected exponent digit", i);
+        while (i < len && text[i] >= "0" && text[i] <= "9") i++;
+      }
+      const raw = text.slice(start, i);
+      const val = Number(raw);
+      if (!Number.isFinite(val)) fail("Non-finite number", start);
+      return { type: "number", value: val, line: offsetToLineCol(text, start).line };
+    }
+
+    function parseArray() {
+      const start = i;
+      const line = offsetToLineCol(text, start).line;
+      i++;
+      skipWS();
+      const items = [];
+      if (text[i] === "]") {
+        i++;
+        return { type: "array", value: items, line };
+      }
+      while (i < len) {
+        items.push(parseValue());
+        skipWS();
+        if (text[i] === ",") {
+          i++;
+          skipWS();
+        } else if (text[i] === "]") {
+          i++;
+          return { type: "array", value: items, line };
+        } else {
+          fail("Expected ',' or ']' in array", i);
+        }
+      }
+      fail("Unterminated array", start);
+    }
+
+    function parseObject() {
+      const start = i;
+      const line = offsetToLineCol(text, start).line;
+      i++;
+      skipWS();
+      const props = Object.create(null);
+      if (text[i] === "}") {
+        i++;
+        return { type: "object", value: props, line };
+      }
+      while (i < len) {
+        if (text[i] !== '"') fail("Expected quoted property key", i);
+        const keyNode = parseString();
+        skipWS();
+        if (text[i] !== ":") fail("Expected ':' after property key", i);
+        i++;
+        skipWS();
+        const valNode = parseValue();
+        props[keyNode.value] = valNode;
+        skipWS();
+        if (text[i] === ",") {
+          i++;
+          skipWS();
+        } else if (text[i] === "}") {
+          i++;
+          return { type: "object", value: props, line };
+        } else {
+          fail("Expected ',' or '}' in object", i);
+        }
+      }
+      fail("Unterminated object", start);
+    }
+
+    function parseValue() {
+      skipWS();
+      if (i >= len) fail("Unexpected end of JSON input", i);
+      const ch = text[i];
+      if (ch === "{") return parseObject();
+      if (ch === "[") return parseArray();
+      if (ch === '"') return parseString();
+      if (ch === "-" || (ch >= "0" && ch <= "9")) return parseNumber();
+      const start = i;
+      if (text.startsWith("true", i)) { i += 4; return { type: "boolean", value: true, line: offsetToLineCol(text, start).line }; }
+      if (text.startsWith("false", i)) { i += 5; return { type: "boolean", value: false, line: offsetToLineCol(text, start).line }; }
+      if (text.startsWith("null", i)) { i += 4; return { type: "null", value: null, line: offsetToLineCol(text, start).line }; }
+      fail("Unexpected token '" + ch + "'", start);
+    }
+
+    const root = parseValue();
+    skipWS();
+    if (i < len) fail("Unexpected trailing characters after JSON document", i);
+    return root;
+  }
+
+  function validateShowJsonText(rawText) {
+    /* First check native JSON.parse and convert any character offset to a 1-based line number (#7). */
+    try {
+      JSON.parse(rawText);
+    } catch (nativeErr) {
+      const converted = extractJsonSyntaxLine(rawText, nativeErr);
+      try {
+        parseJsonWithLines(rawText);
+      } catch (astErr) {
+        return { ok: false, error: astErr.message };
+      }
+      if (converted) {
+        return { ok: false, error: "Line " + converted.line + ": " + converted.detail };
+      }
+      return { ok: false, error: "Line 1: Invalid JSON syntax" };
+    }
+
+    let root;
+    try {
+      root = parseJsonWithLines(rawText);
+    } catch (astErr) {
+      return { ok: false, error: astErr.message };
+    }
+
+    function errAt(line, msg) {
+      return { ok: false, error: "Line " + line + ": " + msg };
+    }
+
+    if (root.type !== "object") {
+      return errAt(root.line, "Root value must be a JSON object.");
+    }
+
+    const props = root.value;
+    const titleNode = props.title;
+    if (titleNode && titleNode.type !== "string") {
+      return errAt(titleNode.line, "Programme 'title' must be a string.");
+    }
+    const reelsNode = props.reels;
+    if (!reelsNode || reelsNode.type !== "array") {
+      return errAt(reelsNode ? reelsNode.line : root.line, "Missing required 'reels' array.");
+    }
+    if (reelsNode.value.length < 1) {
+      return errAt(reelsNode.line, "Programme must contain at least 1 reel.");
+    }
+
+    const normalizedReels = [];
+    let totalCues = 0;
+    let stripedCount = 0;
+    let longestGap = 0;
+    let longestGapReel = "";
+
+    for (let rIdx = 0; rIdx < reelsNode.value.length; rIdx++) {
+      const rNode = reelsNode.value[rIdx];
+      const rNum = rIdx + 1;
+      if (rNode.type !== "object") {
+        return errAt(rNode.line, "Reel " + rNum + " must be an object.");
+      }
+      const rp = rNode.value;
+
+      if (!rp.id || rp.id.type !== "string" || !rp.id.value.trim()) {
+        return errAt(rp.id ? rp.id.line : rNode.line, "Reel " + rNum + " missing valid string 'id'.");
+      }
+      if (!rp.title || rp.title.type !== "string" || !rp.title.value.trim()) {
+        return errAt(rp.title ? rp.title.line : rNode.line, "Reel " + rNum + " missing valid string 'title'.");
+      }
+      if (!rp.gauge || rp.gauge.type !== "string" || (rp.gauge.value !== "s8" && rp.gauge.value !== "r8")) {
+        return errAt(rp.gauge ? rp.gauge.line : rNode.line, "Reel " + rNum + " 'gauge' must be 's8' or 'r8'.");
+      }
+      if (!rp.footage || rp.footage.type !== "number" || !(rp.footage.value > 0)) {
+        return errAt(rp.footage ? rp.footage.line : rNode.line, "Reel " + rNum + " 'footage' must be a positive number.");
+      }
+      if (!rp.fps || rp.fps.type !== "number" || (rp.fps.value !== 18 && rp.fps.value !== 24)) {
+        return errAt(rp.fps ? rp.fps.line : rNode.line, "Reel " + rNum + " 'fps' must be 18 or 24.");
+      }
+      if (!rp.stripe || rp.stripe.type !== "boolean") {
+        return errAt(rp.stripe ? rp.stripe.line : rNode.line, "Reel " + rNum + " 'stripe' must be true or false.");
+      }
+
+      const stripe = rp.stripe.value;
+      const effectiveFps = stripe ? 24 : rp.fps.value;
+      if (stripe) stripedCount++;
+
+      const totalFrames = Math.round(rp.footage.value * getFramesPerFoot(rp.gauge.value));
+      const durationSec = totalFrames / effectiveFps;
+
+      /* Validate bank (12 known pad IDs) */
+      if (!rp.bank || rp.bank.type !== "array" || rp.bank.value.length !== 12) {
+        return errAt(rp.bank ? rp.bank.line : rNode.line, "Reel " + rNum + " 'bank' must be an array of 12 pad IDs.");
+      }
+      const bank = [];
+      for (let bIdx = 0; bIdx < 12; bIdx++) {
+        const padIdNode = rp.bank.value[bIdx];
+        if (padIdNode.type !== "string" || !PAD_BY_ID.has(padIdNode.value)) {
+          return errAt(padIdNode.line, "Reel " + rNum + " bank[" + bIdx + "] has unknown pad ID '" + padIdNode.value + "'.");
+        }
+        bank.push(padIdNode.value);
+      }
+
+      /* Validate beds */
+      if (!rp.beds || rp.beds.type !== "array" || rp.beds.value.length !== 3) {
+        return errAt(rp.beds ? rp.beds.line : rNode.line, "Reel " + rNum + " 'beds' must be an array of 3 bed descriptors.");
+      }
+      const beds = [];
+      for (let bedIdx = 0; bedIdx < 3; bedIdx++) {
+        const bNode = rp.beds.value[bedIdx];
+        if (bNode.type === "string") {
+          beds.push({ id: BED_TYPES[bedIdx % BED_TYPES.length], label: bNode.value });
+        } else if (bNode.type === "object" && bNode.value.label && bNode.value.label.type === "string") {
+          const bId = bNode.value.id && bNode.value.id.type === "string" && BED_TYPES.includes(bNode.value.id.value)
+            ? bNode.value.id.value
+            : BED_TYPES[bedIdx % BED_TYPES.length];
+          beds.push({ id: bId, label: bNode.value.label.value });
+        } else {
+          return errAt(bNode.line, "Reel " + rNum + " beds[" + bedIdx + "] must be a string or { id, label } object.");
+        }
+      }
+
+      /* Validate cues */
+      if (!rp.cues || rp.cues.type !== "array") {
+        return errAt(rp.cues ? rp.cues.line : rNode.line, "Reel " + rNum + " missing 'cues' array.");
+      }
+      const cues = [];
+      for (let cIdx = 0; cIdx < rp.cues.value.length; cIdx++) {
+        const cNode = rp.cues.value[cIdx];
+        if (cNode.type !== "object") {
+          return errAt(cNode.line, "Reel " + rNum + " cue " + (cIdx + 1) + " must be an object.");
+        }
+        const cp = cNode.value;
+        if (!cp.t || cp.t.type !== "number" || cp.t.value < 0 || cp.t.value > durationSec + 0.0005) {
+          return errAt(
+            cp.t ? cp.t.line : cNode.line,
+            "Reel " + rNum + " cue " + (cIdx + 1) + " time " + (cp.t ? cp.t.value : "missing") + "s is outside reel length 0.." + durationSec.toFixed(2) + "s."
+          );
+        }
+        if (!cp.p || cp.p.type !== "number" || !Number.isInteger(cp.p.value) || cp.p.value < 0 || cp.p.value > 11) {
+          return errAt(cp.p ? cp.p.line : cNode.line, "Reel " + rNum + " cue " + (cIdx + 1) + " pad index 'p' must be an integer 0–11.");
+        }
+        if (!PAD_BY_ID.has(bank[cp.p.value])) {
+          return errAt(cp.p.line, "Reel " + rNum + " cue " + (cIdx + 1) + " points to unknown pad ID.");
+        }
+        if (!cp.x || cp.x.type !== "string" || !cp.x.value.trim()) {
+          return errAt(cp.x ? cp.x.line : cNode.line, "Reel " + rNum + " cue " + (cIdx + 1) + " missing string label 'x'.");
+        }
+        if (cp.fired && cp.fired.type !== "boolean") {
+          return errAt(cp.fired.line, "Reel " + rNum + " cue " + (cIdx + 1) + " 'fired' must be boolean.");
+        }
+        cues.push({
+          t: Math.min(durationSec, Math.max(0, cp.t.value)),
+          p: cp.p.value,
+          x: cp.x.value.trim(),
+          fired: false,
+          edited: false
+        });
+      }
+
+      cues.sort((a, b) => a.t - b.t);
+      totalCues += cues.length;
+
+      for (let g = 1; g < cues.length; g++) {
+        const gap = cues[g].t - cues[g - 1].t;
+        if (gap > longestGap) {
+          longestGap = gap;
+          longestGapReel = rp.title.value;
+        }
+      }
+
+      normalizedReels.push({
+        id: rp.id.value.trim(),
+        title: rp.title.value.trim(),
+        gauge: rp.gauge.value,
+        footage: rp.footage.value,
+        fps: effectiveFps,
+        stripe,
+        beds,
+        bank,
+        cues
+      });
+    }
+
+    return {
+      ok: true,
+      programme: {
+        version: props.version && props.version.type === "number" ? props.version.value : 1,
+        title: titleNode ? titleNode.value : "Loaded Show",
+        reels: normalizedReels
+      },
+      summary: {
+        title: titleNode ? titleNode.value : "Loaded Show",
+        reelCount: normalizedReels.length,
+        stripedCount,
+        totalCues,
+        longestGap,
+        longestGapReel
+      }
+    };
+  }
+
+  /* ============================================================================
+   * 5. PROCEDURAL WEB AUDIO SYNTHESIZER & AUDIO GRAPH (buffers kept in a Map)
+   * ============================================================================ */
+  const bufferMap = new Map();
+
+  const audio = {
+    ctx: null,
+    foleyBus: null,
+    bedBus: null,
+    duckGain: null,
+    trimGain: null,
+    stereoBranch: null,
+    monoBranch: null,
+    monoSplitter: null,
+    monoHalfL: null,
+    monoHalfR: null,
+    monoMerger: null,
+    postChannel: null,
+    limiter: null,
+    analyser: null,
+    meterData: null,
+    testOsc: null,
+    testGain: null,
+
+    trimDb: -6,
+    monoSum: false,
+    limiterOn: true,
+    offsetMs: 0,
+    ducked: false,
+    stripedMuted: false,
+    testToneOn: false,
+    clipLatched: false,
+
+    /* Voice registries */
+    padVoices: new Map(), // padIndex -> array of active voice records
+    holdVoices: new Map(), // padIndex -> active hold voice record
+    bedVoices: new Map(), // bedSlot (0..2) -> { source, gain }
+    panicTimer: null
+  };
+
+  function makeNoise(sr, length) {
+    const out = new Float32Array(length);
+    for (let i = 0; i < length; i++) out[i] = Math.random() * 2 - 1;
+    return out;
+  }
+
+  function applyOnePoleLP(arr, cutoffHz, sr) {
+    const rc = 1 / (2 * Math.PI * cutoffHz);
+    const dt = 1 / sr;
+    const a = dt / (rc + dt);
+    let y = 0;
+    for (let i = 0; i < arr.length; i++) {
+      y += a * (arr[i] - y);
+      arr[i] = y;
+    }
+  }
+
+  function applyOnePoleHP(arr, cutoffHz, sr) {
+    const rc = 1 / (2 * Math.PI * cutoffHz);
+    const dt = 1 / sr;
+    const a = rc / (rc + dt);
+    let y = 0, prevX = 0;
+    for (let i = 0; i < arr.length; i++) {
+      const x = arr[i];
+      y = a * (y + x - prevX);
+      prevX = x;
+      arr[i] = y;
+    }
+  }
+
+  function makeSeamlessLoop(arr, fadeSamples) {
+    const n = arr.length;
+    const f = Math.min(fadeSamples, Math.floor(n / 4));
+    for (let i = 0; i < f; i++) {
+      const w = i / f;
+      const tailIdx = n - f + i;
+      arr[i] = arr[i] * w + arr[tailIdx] * (1 - w);
+    }
+    return arr.subarray(0, n - f);
+  }
+
+  function createStereoBuffer(ctx, left, right) {
+    const len = left.length;
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    buf.copyToChannel(left, 0);
+    buf.copyToChannel(right || left, 1);
+    return buf;
+  }
+
+  function synthesizeAllBuffers(ctx) {
+    const sr = ctx.sampleRate;
+    bufferMap.clear();
+
+    /* 0: Boots (heavy heel-toe timber step) */
+    {
+      const len = Math.floor(sr * 0.36);
+      const L = new Float32Array(len), R = new Float32Array(len);
+      const grit = makeNoise(sr, len);
+      applyOnePoleLP(grit, 780, sr);
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const e1 = Math.exp(-t * 28);
+        const f1 = 128 * Math.exp(-t * 24) + 46;
+        let s = Math.sin(2 * Math.PI * f1 * t) * e1 * 0.8 + grit[i] * Math.exp(-t * 45) * 0.55;
+        if (t > 0.085) {
+          const t2 = t - 0.085;
+          const e2 = Math.exp(-t2 * 34);
+          const f2 = 105 * Math.exp(-t2 * 22) + 42;
+          s += Math.sin(2 * Math.PI * f2 * t2) * e2 * 0.65 + grit[i] * Math.exp(-t2 * 52) * 0.4;
+        }
+        L[i] = Math.tanh(s * 1.1) * 0.85;
+        R[i] = Math.tanh((s * 0.96 + grit[Math.max(0, i - 14)] * 0.05) * 1.1) * 0.85;
+      }
+      bufferMap.set("boots", createStereoBuffer(ctx, L, R));
+    }
+
+    /* 1: Handle (brass latch click-clack) */
+    {
+      const len = Math.floor(sr * 0.24);
+      const L = new Float32Array(len), R = new Float32Array(len);
+      const n = makeNoise(sr, len);
+      applyOnePoleHP(n, 1400, sr);
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        let s = (Math.sin(2 * Math.PI * 1940 * t) * 0.45 + Math.sin(2 * Math.PI * 3420 * t) * 0.35 + n[i] * 0.7) * Math.exp(-t * 75);
+        s += Math.sin(2 * Math.PI * 240 * t) * Math.exp(-t * 60) * 0.4;
+        if (t > 0.058) {
+          const t2 = t - 0.058;
+          s += (Math.sin(2 * Math.PI * 2280 * t2) * 0.5 + Math.sin(2 * Math.PI * 4120 * t2) * 0.3 + n[i] * 0.8) * Math.exp(-t2 * 95);
+        }
+        L[i] = Math.tanh(s * 1.15) * 0.78;
+        R[i] = Math.tanh(s * 1.12) * 0.78;
+      }
+      bufferMap.set("handle", createStereoBuffer(ctx, L, R));
+    }
+
+    /* 2: Slam (heavy door impact + dark room slap) */
+    {
+      const len = Math.floor(sr * 0.52);
+      const L = new Float32Array(len), R = new Float32Array(len);
+      const body = makeNoise(sr, len);
+      applyOnePoleLP(body, 1100, sr);
+      const crack = makeNoise(sr, len);
+      applyOnePoleHP(crack, 900, sr);
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const sub = Math.sin(2 * Math.PI * (115 * Math.exp(-t * 28) + 34) * t) * Math.exp(-t * 11);
+        const mid = body[i] * Math.exp(-t * 16) * 0.9;
+        const hi = crack[i] * Math.exp(-t * 58) * 0.55;
+        const v = Math.tanh((sub * 0.95 + mid + hi) * 1.35) * 0.9;
+        L[i] = v;
+        R[i] = i > 20 ? v * 0.92 + body[i - 20] * Math.exp(-t * 18) * 0.14 : v;
+      }
+      bufferMap.set("slam", createStereoBuffer(ctx, L, R));
+    }
+
+    /* 3: Glass (crystal clink / ring) */
+    {
+      const len = Math.floor(sr * 1.25);
+      const L = new Float32Array(len), R = new Float32Array(len);
+      const tap = makeNoise(sr, len);
+      applyOnePoleHP(tap, 3200, sr);
+      const freqs = [2380, 3695, 5140, 6820];
+      const amps = [0.42, 0.32, 0.2, 0.12];
+      const decs = [3.6, 5.2, 7.8, 11.5];
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const atk = Math.min(1, t / 0.002);
+        let s = tap[i] * Math.exp(-t * 260) * 0.65;
+        let sR = s;
+        for (let k = 0; k < freqs.length; k++) {
+          const p = Math.sin(2 * Math.PI * freqs[k] * t) * amps[k] * Math.exp(-t * decs[k]);
+          s += p;
+          sR += Math.sin(2 * Math.PI * (freqs[k] + (k % 2 === 0 ? 1.8 : -1.4)) * t) * amps[k] * Math.exp(-t * decs[k]);
+        }
+        L[i] = s * atk * 0.62;
+        R[i] = sR * atk * 0.62;
+      }
+      bufferMap.set("glass", createStereoBuffer(ctx, L, R));
+    }
+
+    /* 4: Chair (wood scrape & knock) */
+    {
+      const len = Math.floor(sr * 0.44);
+      const L = new Float32Array(len), R = new Float32Array(len);
+      const n = makeNoise(sr, len);
+      applyOnePoleLP(n, 1600, sr);
+      applyOnePoleHP(n, 240, sr);
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const env = Math.sin(Math.min(1, t / 0.42) * Math.PI);
+        const mod = 0.55 + 0.45 * Math.sin(2 * Math.PI * 34 * t);
+        const knock = (Math.sin(2 * Math.PI * 245 * t) + 0.5 * Math.sin(2 * Math.PI * 495 * t)) * Math.exp(-t * 36) * 0.55;
+        const scrape = (Math.sin(2 * Math.PI * (310 + 95 * t) * t) * 0.3 + n[i] * 1.1) * env * mod * 0.52;
+        L[i] = Math.tanh((knock + scrape) * 1.1) * 0.76;
+        R[i] = Math.tanh((knock * 0.94 + scrape * 1.04) * 1.1) * 0.76;
+      }
+      bufferMap.set("chair", createStereoBuffer(ctx, L, R));
+    }
+
+    /* 5: Match (strike scratch + ignition whoosh) */
+    {
+      const len = Math.floor(sr * 0.58);
+      const L = new Float32Array(len), R = new Float32Array(len);
+      const scratch = makeNoise(sr, len);
+      applyOnePoleHP(scratch, 2600, sr);
+      const flame = makeNoise(sr, len);
+      applyOnePoleLP(flame, 1500, sr);
+      applyOnePoleHP(flame, 260, sr);
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const sEnv = t < 0.08 ? Math.sin((t / 0.08) * Math.PI) : 0;
+        const wEnv = t > 0.075 ? Math.min(1, (t - 0.075) / 0.045) * Math.exp(-(t - 0.075) * 6.5) : 0;
+        const v = scratch[i] * sEnv * 0.95 + flame[i] * wEnv * 0.85;
+        L[i] = Math.tanh(v * 1.1) * 0.78;
+        R[i] = Math.tanh((v * 0.96 + flame[Math.max(0, i - 18)] * wEnv * 0.2) * 1.1) * 0.78;
+      }
+      bufferMap.set("match", createStereoBuffer(ctx, L, R));
+    }
+
+    /* 6: Paper (crisp page rustle) */
+    {
+      const len = Math.floor(sr * 0.38);
+      const L = new Float32Array(len), R = new Float32Array(len);
+      const nL = makeNoise(sr, len), nR = makeNoise(sr, len);
+      applyOnePoleHP(nL, 1800, sr);
+      applyOnePoleHP(nR, 1950, sr);
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const env = (Math.exp(-Math.pow((t - 0.07) / 0.045, 2)) + 0.85 * Math.exp(-Math.pow((t - 0.19) / 0.07, 2))) * (1 - t / 0.42);
+        const flutter = 0.65 + 0.35 * Math.sin(2 * Math.PI * 52 * t);
+        L[i] = nL[i] * env * flutter * 0.72;
+        R[i] = nR[i] * env * flutter * 0.72;
+      }
+      bufferMap.set("paper", createStereoBuffer(ctx, L, R));
+    }
+
+    /* 7: Fall (heavy muffled prop/body impact + settle) */
+    {
+      const len = Math.floor(sr * 0.65);
+      const L = new Float32Array(len), R = new Float32Array(len);
+      const thumpN = makeNoise(sr, len);
+      applyOnePoleLP(thumpN, 480, sr);
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const sub1 = Math.sin(2 * Math.PI * (88 * Math.exp(-t * 16) + 28) * t) * Math.exp(-t * 9);
+        let s = sub1 * 0.92 + thumpN[i] * Math.exp(-t * 14) * 0.75;
+        if (t > 0.19) {
+          const t2 = t - 0.19;
+          s += Math.sin(2 * Math.PI * (64 * Math.exp(-t2 * 18) + 26) * t2) * Math.exp(-t2 * 13) * 0.5 + thumpN[i] * Math.exp(-t2 * 20) * 0.4;
+        }
+        L[i] = Math.tanh(s * 1.2) * 0.88;
+        R[i] = Math.tanh(s * 1.18) * 0.88;
+      }
+      bufferMap.set("fall", createStereoBuffer(ctx, L, R));
+    }
+
+    /* 8: Pour (HOLD — seamless looped bubbling liquid stream) */
+    {
+      const rawLen = Math.floor(sr * 2.6);
+      const fade = Math.floor(sr * 0.25);
+      const nL = makeNoise(sr, rawLen), nR = makeNoise(sr, rawLen);
+      applyOnePoleLP(nL, 2600, sr);
+      applyOnePoleHP(nL, 480, sr);
+      applyOnePoleLP(nR, 2400, sr);
+      applyOnePoleHP(nR, 520, sr);
+      for (let i = 0; i < rawLen; i++) {
+        const t = i / sr;
+        const bubble = Math.sin(2 * Math.PI * (740 + 240 * Math.sin(2 * Math.PI * 3.1 * t)) * t) * Math.pow(0.5 + 0.5 * Math.sin(2 * Math.PI * 9.5 * t), 4) * 0.14;
+        const mod = 0.78 + 0.22 * Math.sin(2 * Math.PI * 2.4 * t);
+        nL[i] = (nL[i] * mod * 0.65 + bubble) * 0.8;
+        nR[i] = (nR[i] * mod * 0.65 + bubble * 0.85) * 0.8;
+      }
+      bufferMap.set("pour", createStereoBuffer(ctx, makeSeamlessLoop(nL, fade), makeSeamlessLoop(nR, fade)));
+    }
+
+    /* 9: Creak (HOLD — seamless looped wooden floor/hinge tension) */
+    {
+      const rawLen = Math.floor(sr * 2.4);
+      const fade = Math.floor(sr * 0.25);
+      const L = new Float32Array(rawLen), R = new Float32Array(rawLen);
+      let phase = 0;
+      for (let i = 0; i < rawLen; i++) {
+        const t = i / sr;
+        const rate = 28 + 22 * Math.sin(2 * Math.PI * 0.55 * t) + 12 * Math.sin(2 * Math.PI * 1.3 * t);
+        phase += rate / sr;
+        const pulse = Math.pow(Math.max(0, Math.sin(2 * Math.PI * phase)), 6);
+        const wood = Math.sin(2 * Math.PI * 365 * t) * 0.5 + Math.sin(2 * Math.PI * 845 * t) * 0.35 + Math.sin(2 * Math.PI * 1480 * t) * 0.18;
+        const env = 0.55 + 0.45 * Math.sin(2 * Math.PI * 0.42 * t);
+        const v = pulse * wood * env * 0.85;
+        L[i] = v;
+        R[i] = v * 0.94;
+      }
+      bufferMap.set("creak", createStereoBuffer(ctx, makeSeamlessLoop(L, fade), makeSeamlessLoop(R, fade)));
+    }
+
+    /* 10: Wind (HOLD — seamless looped dark exterior wind) */
+    {
+      const rawLen = Math.floor(sr * 3.2);
+      const fade = Math.floor(sr * 0.35);
+      const nL = makeNoise(sr, rawLen), nR = makeNoise(sr, rawLen);
+      applyOnePoleLP(nL, 580, sr);
+      applyOnePoleHP(nL, 95, sr);
+      applyOnePoleLP(nR, 620, sr);
+      applyOnePoleHP(nR, 105, sr);
+      for (let i = 0; i < rawLen; i++) {
+        const t = i / sr;
+        const gust = 0.62 + 0.38 * Math.sin(2 * Math.PI * 0.35 * t);
+        const howl = Math.sin(2 * Math.PI * (340 + 48 * Math.sin(2 * Math.PI * 0.35 * t)) * t) * 0.05 * gust;
+        nL[i] = nL[i] * gust * 1.15 + howl;
+        nR[i] = nR[i] * gust * 1.15 - howl * 0.8;
+      }
+      bufferMap.set("wind", createStereoBuffer(ctx, makeSeamlessLoop(nL, fade), makeSeamlessLoop(nR, fade)));
+    }
+
+    /* 11: Phone (RING — vintage dual-gong rotary bell) */
+    {
+      const len = Math.floor(sr * 1.35);
+      const L = new Float32Array(len), R = new Float32Array(len);
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const burst = (t < 0.45) || (t > 0.62 && t < 1.08) ? 1 : 0;
+        const hammer = burst ? (0.35 + 0.65 * Math.pow(Math.abs(Math.sin(2 * Math.PI * 19 * t)), 0.6)) : Math.exp(-(t > 1.08 ? t - 1.08 : t - 0.45) * 18);
+        const gong = Math.sin(2 * Math.PI * 1640 * t) * 0.4 + Math.sin(2 * Math.PI * 2075 * t) * 0.35 + Math.sin(2 * Math.PI * 2960 * t) * 0.2;
+        L[i] = gong * hammer * 0.56;
+        R[i] = gong * hammer * 0.54;
+      }
+      bufferMap.set("phone", createStereoBuffer(ctx, L, R));
+    }
+
+    /* AMBIENT BEDS (seamless loops kept in bufferMap) */
+    /* bed-room: warm low room tone */
+    {
+      const rawLen = Math.floor(sr * 3.4);
+      const fade = Math.floor(sr * 0.4);
+      const L = makeNoise(sr, rawLen), R = makeNoise(sr, rawLen);
+      applyOnePoleLP(L, 340, sr);
+      applyOnePoleLP(R, 360, sr);
+      for (let i = 0; i < rawLen; i++) { L[i] *= 0.45; R[i] *= 0.45; }
+      bufferMap.set("bed-room", createStereoBuffer(ctx, makeSeamlessLoop(L, fade), makeSeamlessLoop(R, fade)));
+    }
+
+    /* bed-harbour: coastal air & distant swell */
+    {
+      const rawLen = Math.floor(sr * 3.8);
+      const fade = Math.floor(sr * 0.45);
+      const L = makeNoise(sr, rawLen), R = makeNoise(sr, rawLen);
+      applyOnePoleLP(L, 520, sr);
+      applyOnePoleLP(R, 490, sr);
+      for (let i = 0; i < rawLen; i++) {
+        const t = i / sr;
+        const swell = 0.68 + 0.32 * Math.sin(2 * Math.PI * 0.28 * t);
+        L[i] = L[i] * swell * 0.58;
+        R[i] = R[i] * swell * 0.58;
+      }
+      bufferMap.set("bed-harbour", createStereoBuffer(ctx, makeSeamlessLoop(L, fade), makeSeamlessLoop(R, fade)));
+    }
+
+    /* bed-rain: steady exterior drizzle */
+    {
+      const rawLen = Math.floor(sr * 3.2);
+      const fade = Math.floor(sr * 0.35);
+      const L = makeNoise(sr, rawLen), R = makeNoise(sr, rawLen);
+      applyOnePoleLP(L, 3200, sr);
+      applyOnePoleHP(L, 620, sr);
+      applyOnePoleLP(R, 3000, sr);
+      applyOnePoleHP(R, 650, sr);
+      for (let i = 0; i < rawLen; i++) { L[i] *= 0.24; R[i] *= 0.24; }
+      bufferMap.set("bed-rain", createStereoBuffer(ctx, makeSeamlessLoop(L, fade), makeSeamlessLoop(R, fade)));
+    }
+
+    /* bed-hum: subtle cinema tungsten / transformer hum */
+    {
+      const rawLen = Math.floor(sr * 3.0);
+      const fade = Math.floor(sr * 0.3);
+      const L = new Float32Array(rawLen), R = new Float32Array(rawLen);
+      const air = makeNoise(sr, rawLen);
+      applyOnePoleLP(air, 300, sr);
+      for (let i = 0; i < rawLen; i++) {
+        const t = i / sr;
+        const hum = Math.sin(2 * Math.PI * 60 * t) * 0.14 + Math.sin(2 * Math.PI * 120 * t) * 0.08 + Math.sin(2 * Math.PI * 180 * t) * 0.03;
+        const flutter = 0.92 + 0.08 * Math.sin(2 * Math.PI * 18 * t);
+        L[i] = hum * flutter + air[i] * 0.2;
+        R[i] = hum * flutter + air[i] * 0.2;
+      }
+      bufferMap.set("bed-hum", createStereoBuffer(ctx, makeSeamlessLoop(L, fade), makeSeamlessLoop(R, fade)));
+    }
+
+    return PAD_DEFS.every((p) => bufferMap.has(p.id)) && BED_TYPES.every((b) => bufferMap.has(b));
+  }
+
+  function initAudioGraph() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) throw new Error("AudioContext unsupported");
+    if (!audio.ctx) {
+      audio.ctx = new AudioCtx({ latencyHint: "interactive" });
+
+      audio.foleyBus = audio.ctx.createGain();
+      audio.bedBus = audio.ctx.createGain();
+      audio.duckGain = audio.ctx.createGain();
+      audio.trimGain = audio.ctx.createGain();
+
+      audio.stereoBranch = audio.ctx.createGain();
+      audio.monoBranch = audio.ctx.createGain();
+      audio.monoSplitter = audio.ctx.createChannelSplitter(2);
+      audio.monoHalfL = audio.ctx.createGain();
+      audio.monoHalfR = audio.ctx.createGain();
+      audio.monoHalfL.gain.value = 0.5;
+      audio.monoHalfR.gain.value = 0.5;
+      audio.monoMerger = audio.ctx.createChannelMerger(2);
+
+      audio.postChannel = audio.ctx.createGain();
+
+      audio.limiter = audio.ctx.createDynamicsCompressor();
+      audio.limiter.threshold.value = -6;
+      audio.limiter.ratio.value = 12;
+      audio.limiter.knee.value = 3;
+      audio.limiter.attack.value = 0.003;
+      audio.limiter.release.value = 0.15;
+
+      audio.analyser = audio.ctx.createAnalyser();
+      audio.analyser.fftSize = 512;
+      audio.analyser.smoothingTimeConstant = 0.2;
+      audio.meterData = new Float32Array(audio.analyser.fftSize);
+
+      /* Wire core buses */
+      audio.foleyBus.connect(audio.trimGain);
+      audio.bedBus.connect(audio.duckGain);
+      audio.duckGain.connect(audio.trimGain);
+
+      /* Stereo path */
+      audio.trimGain.connect(audio.stereoBranch);
+      audio.stereoBranch.connect(audio.postChannel);
+
+      /* Mono-sum path: splitter -> halved pair (0.5) -> merger */
+      audio.trimGain.connect(audio.monoSplitter);
+      audio.monoSplitter.connect(audio.monoHalfL, 0);
+      audio.monoSplitter.connect(audio.monoHalfR, 1);
+      audio.monoHalfL.connect(audio.monoMerger, 0, 0);
+      audio.monoHalfR.connect(audio.monoMerger, 0, 0);
+      audio.monoHalfL.connect(audio.monoMerger, 0, 1);
+      audio.monoHalfR.connect(audio.monoMerger, 0, 1);
+      audio.monoMerger.connect(audio.monoBranch);
+      audio.monoBranch.connect(audio.postChannel);
+
+      /* Calibrated 1 kHz -18 dBFS test tone */
+      audio.testGain = audio.ctx.createGain();
+      audio.testGain.gain.value = 0;
+      audio.testGain.connect(audio.postChannel);
+
+      /* Initial routing */
+      audio.trimGain.gain.value = dbToGain(audio.trimDb);
+      applyChannelMode(false);
+      applyLimiterRouting(true);
+      audio.analyser.connect(audio.ctx.destination);
+    }
+    return audio.ctx;
+  }
+
+  function applyChannelMode(isMono) {
+    audio.monoSum = Boolean(isMono);
+    if (!audio.ctx) return;
+    const now = audio.ctx.currentTime;
+    audio.stereoBranch.gain.setTargetAtTime(audio.monoSum ? 0 : 1, now, 0.01);
+    audio.monoBranch.gain.setTargetAtTime(audio.monoSum ? 1 : 0, now, 0.01);
+  }
+
+  function applyLimiterRouting(enabled) {
+    audio.limiterOn = Boolean(enabled);
+    if (!audio.ctx) return;
+    try { audio.postChannel.disconnect(); } catch (_) {}
+    try { audio.limiter.disconnect(); } catch (_) {}
+    if (audio.limiterOn) {
+      audio.postChannel.connect(audio.limiter);
+      audio.limiter.connect(audio.analyser);
+    } else {
+      audio.postChannel.connect(audio.analyser);
+    }
+  }
+
+  function applyTrimDb(db) {
+    audio.trimDb = Math.max(-24, Math.min(6, Number(db)));
+    if (!audio.ctx) return;
+    audio.trimGain.gain.setTargetAtTime(dbToGain(audio.trimDb), audio.ctx.currentTime, 0.015);
+  }
+
+  function applyDuckAndStripe() {
+    if (!audio.ctx) return;
+    const now = audio.ctx.currentTime;
+    const target = audio.stripedMuted ? 0 : (audio.ducked ? dbToGain(-8) : 1);
+    audio.duckGain.gain.cancelScheduledValues(now);
+    audio.duckGain.gain.setTargetAtTime(target, now, 0.025);
+  }
+
+  function toggleTestTone(forceState) {
+    if (!audio.ctx) return false;
+    const next = typeof forceState === "boolean" ? forceState : !audio.testToneOn;
+    audio.testToneOn = next;
+    const now = audio.ctx.currentTime;
+    if (next) {
+      if (audio.ctx.state === "suspended") audio.ctx.resume();
+      if (!audio.testOsc) {
+        audio.testOsc = audio.ctx.createOscillator();
+        audio.testOsc.type = "sine";
+        audio.testOsc.frequency.value = 1000;
+        audio.testOsc.connect(audio.testGain);
+        audio.testOsc.start();
+      }
+      audio.testGain.gain.cancelScheduledValues(now);
+      audio.testGain.gain.setTargetAtTime(dbToGain(-18), now, 0.015);
+    } else {
+      audio.testGain.gain.cancelScheduledValues(now);
+      audio.testGain.gain.setTargetAtTime(0, now, 0.015);
+    }
+    return audio.testToneOn;
+  }
+
+  function getScheduleTime() {
+    const now = audio.ctx.currentTime;
+    const offsetSec = Math.max(0, Number(audio.offsetMs) || 0) / 1000;
+    return now + offsetSec;
+  }
+
+  function stopVoiceGracefully(voice, fadeSec) {
+    if (!voice || voice.stopped) return;
+    voice.stopped = true;
+    const now = audio.ctx.currentTime;
+    try {
+      voice.gain.gain.cancelScheduledValues(now);
+      const currentVal = Math.max(0.0001, voice.gain.gain.value);
+      voice.gain.gain.setValueAtTime(currentVal, now);
+      voice.gain.gain.linearRampToValueAtTime(0.0001, now + fadeSec);
+      voice.source.stop(now + fadeSec + 0.015);
+    } catch (_) {}
+  }
+
+  function triggerPadDown(padIndex, padDef, onVoiceChange) {
+    if (!audio.ctx) return;
+    if (audio.ctx.state === "suspended") audio.ctx.resume();
+    const buf = bufferMap.get(padDef.id);
+    if (!buf) return;
+
+    const startTime = getScheduleTime();
+
+    if (padDef.behaviour === "hold") {
+      /* If already held, release cleanly first so no duplicate voice leaks */
+      if (audio.holdVoices.has(padIndex)) {
+        releaseHoldPad(padIndex, onVoiceChange);
+      }
+      const source = audio.ctx.createBufferSource();
+      source.buffer = buf;
+      source.loop = true;
+      const gain = audio.ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.linearRampToValueAtTime(1.0, startTime + 0.012); /* 12ms attack */
+      source.connect(gain);
+      gain.connect(audio.foleyBus);
+      source.start(startTime);
+
+      const rec = { source, gain, stopped: false };
+      audio.holdVoices.set(padIndex, rec);
+      source.onended = () => {
+        if (audio.holdVoices.get(padIndex) === rec) {
+          audio.holdVoices.delete(padIndex);
+        }
+        onVoiceChange(padIndex);
+      };
+      onVoiceChange(padIndex);
+      return;
+    }
+
+    const list = audio.padVoices.get(padIndex) || [];
+    if (padDef.behaviour === "retrigger") {
+      /* Cut previous instance smoothly at 40ms */
+      while (list.length > 0) {
+        stopVoiceGracefully(list.shift(), 0.04);
+      }
+    } else if (padDef.behaviour === "ring") {
+      /* Allow up to 3 overlapping */
+      while (list.length >= 3) {
+        stopVoiceGracefully(list.shift(), 0.04);
+      }
+    }
+
+    const source = audio.ctx.createBufferSource();
+    source.buffer = buf;
+    const gain = audio.ctx.createGain();
+    gain.gain.setValueAtTime(1.0, startTime);
+    source.connect(gain);
+    gain.connect(audio.foleyBus);
+    source.start(startTime);
+
+    const rec = { source, gain, stopped: false };
+    list.push(rec);
+    audio.padVoices.set(padIndex, list);
+    source.onended = () => {
+      const arr = audio.padVoices.get(padIndex);
+      if (arr) {
+        const idx = arr.indexOf(rec);
+        if (idx !== -1) arr.splice(idx, 1);
+      }
+      onVoiceChange(padIndex);
+    };
+    onVoiceChange(padIndex);
+  }
+
+  function releaseHoldPad(padIndex, onVoiceChange) {
+    const rec = audio.holdVoices.get(padIndex);
+    if (!rec) return;
+    audio.holdVoices.delete(padIndex);
+    stopVoiceGracefully(rec, 0.18); /* 180ms smooth release tail — never a hard cut */
+    onVoiceChange(padIndex);
+  }
+
+  function releaseAllHolds(onVoiceChange) {
+    const keys = Array.from(audio.holdVoices.keys());
+    keys.forEach((k) => releaseHoldPad(k, onVoiceChange));
+  }
+
+  function getActiveVoiceCount(padIndex) {
+    const oneshots = audio.padVoices.get(padIndex);
+    const held = audio.holdVoices.has(padIndex) ? 1 : 0;
+    return (oneshots ? oneshots.length : 0) + held;
+  }
+
+  function toggleBed(slotIndex, bedId, onBedChange) {
+    if (!audio.ctx || audio.stripedMuted) return;
+    if (audio.ctx.state === "suspended") audio.ctx.resume();
+
+    const existing = audio.bedVoices.get(slotIndex);
+    if (existing) {
+      stopVoiceGracefully(existing, 0.18);
+      audio.bedVoices.delete(slotIndex);
+      onBedChange();
+      return;
+    }
+
+    const buf = bufferMap.get(bedId) || bufferMap.get("bed-room");
+    if (!buf) return;
+    const now = audio.ctx.currentTime;
+    const source = audio.ctx.createBufferSource();
+    source.buffer = buf;
+    source.loop = true;
+    const gain = audio.ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.85, now + 0.16);
+    source.connect(gain);
+    gain.connect(audio.bedBus);
+    source.start(now);
+
+    const rec = { source, gain, stopped: false };
+    audio.bedVoices.set(slotIndex, rec);
+    source.onended = () => {
+      if (audio.bedVoices.get(slotIndex) === rec) {
+        audio.bedVoices.delete(slotIndex);
+        onBedChange();
+      }
+    };
+    onBedChange();
+  }
+
+  function stopAllBeds(fadeSec, onBedChange) {
+    const slots = Array.from(audio.bedVoices.keys());
+    slots.forEach((slot) => {
+      stopVoiceGracefully(audio.bedVoices.get(slot), fadeSec);
+      audio.bedVoices.delete(slot);
+    });
+    if (onBedChange) onBedChange();
+  }
+
+  function stopAllFoley(fadeSec, onVoiceChange) {
+    audio.padVoices.forEach((list, padIndex) => {
+      while (list.length > 0) stopVoiceGracefully(list.shift(), fadeSec);
+      if (onVoiceChange) onVoiceChange(padIndex);
+    });
+    const holdKeys = Array.from(audio.holdVoices.keys());
+    holdKeys.forEach((k) => {
+      stopVoiceGracefully(audio.holdVoices.get(k), fadeSec);
+      audio.holdVoices.delete(k);
+      if (onVoiceChange) onVoiceChange(k);
+    });
+  }
+
+  /* PANIC: fades both foleyBus and bedBus in 400ms, reachable from every state */
+  function executePanic(onComplete, onUiSync) {
+    if (!audio.ctx) return;
+    if (audio.ctx.state === "suspended") audio.ctx.resume();
+    if (audio.panicTimer) clearTimeout(audio.panicTimer);
+
+    const now = audio.ctx.currentTime;
+    audio.foleyBus.gain.cancelScheduledValues(now);
+    audio.bedBus.gain.cancelScheduledValues(now);
+    audio.foleyBus.gain.setValueAtTime(Math.max(0.0001, audio.foleyBus.gain.value), now);
+    audio.bedBus.gain.setValueAtTime(Math.max(0.0001, audio.bedBus.gain.value), now);
+    audio.foleyBus.gain.linearRampToValueAtTime(0.0001, now + 0.4);
+    audio.bedBus.gain.linearRampToValueAtTime(0.0001, now + 0.4);
+
+    if (audio.testToneOn) toggleTestTone(false);
+
+    audio.panicTimer = setTimeout(() => {
+      audio.panicTimer = null;
+      stopAllFoley(0.015, null);
+      stopAllBeds(0.015, null);
+      const t = audio.ctx.currentTime;
+      audio.foleyBus.gain.cancelScheduledValues(t);
+      audio.bedBus.gain.cancelScheduledValues(t);
+      audio.foleyBus.gain.setValueAtTime(1.0, t + 0.02);
+      audio.bedBus.gain.setValueAtTime(1.0, t + 0.02);
+      if (onUiSync) onUiSync();
+      if (onComplete) onComplete();
+    }, 420);
+  }
+
+  /* Guarantee complete audio silence BEFORE Interval overlay appears (#6) */
+  function silenceBeforeInterval(onSilent) {
+    if (!audio.ctx) {
+      onSilent();
+      return;
+    }
+    if (audio.testToneOn) toggleTestTone(false);
+    stopAllFoley(0.04, null);
+    stopAllBeds(0.04, null);
+    setTimeout(onSilent, 60);
+  }
+
+  /* ============================================================================
+   * 6. APPLICATION STATE, WAKE LOCK, BLOB SERVICE WORKER & THROTTLED ARIA LIVE
+   * ============================================================================ */
+  const appState = {
+    programme: createDemoProgramme(),
+    sourceLabel: "Built-in demo programme",
+    reelIndex: 0,
+    selectedCue: null, // ALWAYS tracked by object reference, never bare index (#1)
+    transport: "idle", // 'idle' | 'running' | 'paused' | 'out'
+    elapsedMs: 0,
+    runStartPerfMs: 0,
+    lastRenderedFrame: -1,
+    lastDueUpdateMs: 0,
+    rafId: null,
+    wakeLock: null,
+    night: false,
+    curtain: false,
+    guest: false,
+    pendingImport: null,
+    heldKeys: new Set(),
+    padPointers: new Map(), // pointerId -> padIndex
+    lastLiveAnnounceMs: 0,
+    queuedLiveMsg: null,
+    liveTimer: null
+  };
+
+  /* DOM Cache */
+  const el = {
+    app: document.getElementById("app"),
+    reelSelect: document.getElementById("reel-select"),
+    reelReadonly: document.getElementById("reel-readonly"),
+    reelMeta: document.getElementById("reel-meta"),
+    stripeFlag: document.getElementById("stripe-flag"),
+    stateLabel: document.getElementById("state-label"),
+    clockReadout: document.getElementById("clock-readout"),
+    dimSlider: document.getElementById("dim-slider"),
+    dimScrim: document.getElementById("dim-scrim"),
+    btnNight: document.getElementById("btn-night"),
+    btnCurtain: document.getElementById("btn-curtain"),
+    btnGuest: document.getElementById("btn-guest"),
+    guestBtnLabel: document.getElementById("guest-btn-label"),
+    guestHoldBar: document.getElementById("guest-hold-bar"),
+    btnOutput: document.getElementById("btn-output"),
+
+    sheetSummary: document.getElementById("sheet-summary"),
+    sheetDuration: document.getElementById("sheet-duration"),
+    cueList: document.getElementById("cue-list"),
+    editTray: document.getElementById("edit-tray"),
+    editLockState: document.getElementById("edit-lock-state"),
+    pinBanner: document.getElementById("pin-banner"),
+    btnRetime: document.getElementById("btn-retime"),
+    editLabelInput: document.getElementById("edit-label-input"),
+    editPadSelect: document.getElementById("edit-pad-select"),
+    btnInsertCue: document.getElementById("btn-insert-cue"),
+    btnDeleteCue: document.getElementById("btn-delete-cue"),
+
+    bedStrip: document.getElementById("bed-strip"),
+    padGrid: document.getElementById("pad-grid"),
+    curtainVeil: document.getElementById("curtain-veil"),
+
+    btnStartPause: document.getElementById("btn-start-pause"),
+    icoStartPause: document.getElementById("ico-start-pause"),
+    lblStartPause: document.getElementById("lbl-start-pause"),
+    btnNext: document.getElementById("btn-next"),
+    lblNext: document.getElementById("lbl-next"),
+    btnDuck: document.getElementById("btn-duck"),
+    btnPanic: document.getElementById("btn-panic"),
+    meterDb: document.getElementById("meter-db"),
+    meterFill: document.getElementById("meter-fill"),
+    btnClip: document.getElementById("btn-clip"),
+    statusLive: document.getElementById("status-live"),
+
+    outputDrawer: document.getElementById("output-drawer"),
+    btnCloseOutput: document.getElementById("btn-close-output"),
+    deviceSelect: document.getElementById("device-select"),
+    deviceNote: document.getElementById("device-note"),
+    btnChStereo: document.getElementById("btn-ch-stereo"),
+    btnChMono: document.getElementById("btn-ch-mono"),
+    trimSlider: document.getElementById("trim-slider"),
+    trimReadout: document.getElementById("trim-readout"),
+    btnLimiter: document.getElementById("btn-limiter"),
+    offsetInput: document.getElementById("offset-input"),
+    btnTestTone: document.getElementById("btn-test-tone"),
+    btnSaveJson: document.getElementById("btn-save-json"),
+    btnLoadJson: document.getElementById("btn-load-json"),
+    fileJsonInput: document.getElementById("file-json-input"),
+    importBox: document.getElementById("import-box"),
+    scratchStatus: document.getElementById("scratch-status"),
+    btnResetDemo: document.getElementById("btn-reset-demo"),
+    storageEstimate: document.getElementById("storage-estimate"),
+
+    startOverlay: document.getElementById("start-overlay"),
+    startAudioCheck: document.getElementById("start-audio-check"),
+    btnInitStart: document.getElementById("btn-init-start"),
+    preflightOverlay: document.getElementById("preflight-overlay"),
+    pfList: document.getElementById("pf-list"),
+    btnArm: document.getElementById("btn-arm"),
+    btnRunAnyway: document.getElementById("btn-run-anyway"),
+
+    intervalOverlay: document.getElementById("interval-overlay"),
+    intervalCompleted: document.getElementById("interval-completed"),
+    intervalNextTitle: document.getElementById("interval-next-title"),
+    intervalNextMeta: document.getElementById("interval-next-meta"),
+    btnIntervalNext: document.getElementById("btn-interval-next"),
+    btnIntervalReplay: document.getElementById("btn-interval-replay")
+  };
+
+  function getCurrentReel() {
+    return appState.programme.reels[appState.reelIndex] || appState.programme.reels[0];
+  }
+
+  function getSelectedCueIndex() {
+    const reel = getCurrentReel();
+    if (!reel || !appState.selectedCue) return -1;
+    return reel.cues.indexOf(appState.selectedCue);
+  }
+
+  function getPadDefForSlot(reel, padIndex) {
+    const padId = reel.bank[padIndex] || DEFAULT_BANK[padIndex];
+    return PAD_BY_ID.get(padId) || PAD_DEFS[padIndex];
+  }
+
+  function getElapsedMs() {
+    if (appState.transport === "running") {
+      return appState.elapsedMs + (performance.now() - appState.runStartPerfMs);
+    }
+    return appState.elapsedMs;
+  }
+
+  function getElapsedFrames() {
+    const reel = getCurrentReel();
+    const fps = getEffectiveFps(reel);
+    const totalFrames = getTotalFrames(reel);
+    return Math.min(totalFrames, Math.max(0, Math.floor((getElapsedMs() / 1000) * fps)));
+  }
+
+  /* Throttled aria-live status line (3-second cadence) */
+  function announceStatus(message) {
+    const now = performance.now();
+    const elapsed = now - appState.lastLiveAnnounceMs;
+    if (elapsed >= 3000) {
+      appState.lastLiveAnnounceMs = now;
+      appState.queuedLiveMsg = null;
+      if (appState.liveTimer) {
+        clearTimeout(appState.liveTimer);
+        appState.liveTimer = null;
+      }
+      el.statusLive.textContent = message;
+    } else {
+      appState.queuedLiveMsg = message;
+      if (!appState.liveTimer) {
+        appState.liveTimer = setTimeout(() => {
+          appState.liveTimer = null;
+          if (appState.queuedLiveMsg) {
+            appState.lastLiveAnnounceMs = performance.now();
+            el.statusLive.textContent = appState.queuedLiveMsg;
+            appState.queuedLiveMsg = null;
+          }
+        }, 3000 - elapsed);
+      }
+    }
+  }
+
+  /* Screen Wake Lock */
+  async function acquireWakeLock() {
+    if (!("wakeLock" in navigator)) return;
+    try {
+      if (appState.wakeLock) return;
+      appState.wakeLock = await navigator.wakeLock.request("screen");
+      appState.wakeLock.addEventListener("release", () => {
+        appState.wakeLock = null;
+      });
+    } catch (_) {}
+  }
+
+  async function releaseWakeLock() {
+    if (!appState.wakeLock) return;
+    try {
+      await appState.wakeLock.release();
+    } catch (_) {}
+    appState.wakeLock = null;
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && appState.transport === "running") {
+      acquireWakeLock();
+    } else if (document.visibilityState === "hidden") {
+      releaseAllHolds(updatePadButtonState);
+      appState.heldKeys.clear();
+      appState.padPointers.clear();
+    }
+  });
+
+  window.addEventListener("blur", () => {
+    releaseAllHolds(updatePadButtonState);
+    appState.heldKeys.clear();
+    appState.padPointers.clear();
+  });
+
+  /* Blob-URL Offline Service Worker (cache-first, silent failure inside try/catch) */
+  function registerBlobServiceWorker() {
+    try {
+      if (!("serviceWorker" in navigator) || typeof Blob === "undefined") return;
+      const pageUrl = window.location.href.split("#")[0];
+      const swCode = [
+        'const CACHE_NAME = "cue-gate-offline-v1";',
+        'const PAGE_URL = ' + JSON.stringify(pageUrl) + ';',
+        'self.addEventListener("install", (e) => {',
+        '  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.add(PAGE_URL)).catch(() => {}));',
+        '  self.skipWaiting();',
+        '});',
+        'self.addEventListener("activate", (e) => {',
+        '  e.waitUntil(self.clients.claim());',
+        '});',
+        'self.addEventListener("fetch", (e) => {',
+        '  if (e.request.method !== "GET") return;',
+        '  e.respondWith(',
+        '    caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {',
+        '      if (res && res.ok) {',
+        '        const copy = res.clone();',
+        '        caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)).catch(() => {});',
+        '      }',
+        '      return res;',
+        '    }).catch(() => caches.match(PAGE_URL)))',
+        '  );',
+        '});'
+      ].join("\n");
+      const blob = new Blob([swCode], { type: "application/javascript" });
+      const swUrl = URL.createObjectURL(blob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    } catch (_) {
+      /* Silent failure per offline specification */
+    }
+  }
+
+  /* ============================================================================
+   * 7. RENDERING FUNCTIONS
+   * ============================================================================ */
+  function renderReelSelector() {
+    el.reelSelect.innerHTML = "";
+    appState.programme.reels.forEach((r, idx) => {
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = "Reel " + (idx + 1) + ": " + r.title;
+      el.reelSelect.appendChild(opt);
+    });
+    el.reelSelect.value = String(appState.reelIndex);
+  }
+
+  function renderTopRail() {
+    const reel = getCurrentReel();
+    const fps = getEffectiveFps(reel);
+    const totalFrames = getTotalFrames(reel);
+    const gaugeLabel = reel.gauge === "r8" ? "Reg 8" : "Super 8";
+
+    el.reelSelect.value = String(appState.reelIndex);
+    el.reelReadonly.textContent = "Reel " + (appState.reelIndex + 1) + " · " + reel.title;
+    el.reelMeta.textContent = gaugeLabel + " · " + reel.footage + "ft · " + fps + "fps · " + totalFrames + "f";
+    el.stripeFlag.classList.toggle("visible", Boolean(reel.stripe));
+
+    el.stateLabel.dataset.state = appState.transport;
+    el.stateLabel.textContent = appState.transport.toUpperCase();
+
+    const frames = getElapsedFrames();
+    el.clockReadout.textContent = formatFramesToTC(frames, fps);
+    appState.lastRenderedFrame = frames;
+  }
+
+  function renderBedRow() {
+    const reel = getCurrentReel();
+    el.bedStrip.innerHTML = "";
+    const striped = Boolean(reel.stripe);
+    audio.stripedMuted = striped;
+    applyDuckAndStripe();
+
+    reel.beds.forEach((bed, slotIdx) => {
+      const active = !striped && audio.bedVoices.has(slotIdx);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "bed-btn";
+      btn.disabled = striped;
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+      btn.setAttribute(
+        "aria-label",
+        "Bed " + (slotIdx + 1) + " " + bed.label + (striped ? ", muted because reel is magnetically striped" : (active ? ", playing" : ", stopped"))
+      );
+      btn.innerHTML =
+        '<div class="bed-top"><span>BED ' + (slotIdx + 1) + '</span><span class="mono">' +
+        (striped ? "MUTED (STRIPE)" : (active ? "LIVE" : "OFF")) +
+        '</span></div><div class="bed-name">' + escapeHtml(bed.label) + "</div>";
+      btn.addEventListener("click", () => {
+        toggleBed(slotIdx, bed.id, () => {
+          renderBedRow();
+          announceStatus("Bed " + bed.label + (audio.bedVoices.has(slotIdx) ? " on" : " off"));
+        });
+      });
+      el.bedStrip.appendChild(btn);
+    });
+  }
+
+  function renderPadGrid() {
+    const reel = getCurrentReel();
+    el.padGrid.innerHTML = "";
+
+    for (let i = 0; i < 12; i++) {
+      const padDef = getPadDefForSlot(reel, i);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pad-btn";
+      btn.dataset.padIndex = String(i);
+
+      const behavLabel = padDef.behaviour === "retrigger" ? "Retrig" : (padDef.behaviour === "ring" ? "Ring ×3" : "Hold");
+      btn.innerHTML =
+        '<div class="pad-head"><span class="pad-key mono">[' + escapeHtml(padDef.key) + ']</span>' +
+        '<span class="pad-behav" data-b="' + padDef.behaviour + '">' + behavLabel + '</span></div>' +
+        '<div class="pad-name">' + escapeHtml(padDef.name) + '</div>' +
+        '<div class="pad-foot"><span class="mono">P' + String(i + 1).padStart(2, "0") + '</span>' +
+        '<span class="pad-voices mono" data-voices=""></span></div>';
+
+      /* Pointer Capture handling for tactile response & stick-free HOLD release (#5) */
+      btn.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        e.preventDefault();
+        try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+        appState.padPointers.set(e.pointerId, i);
+        triggerPadDown(i, padDef, updatePadButtonState);
+      });
+
+      const handlePointerEnd = (e) => {
+        const mappedPad = appState.padPointers.get(e.pointerId);
+        if (mappedPad === undefined) return;
+        appState.padPointers.delete(e.pointerId);
+        if (padDef.behaviour === "hold") {
+          releaseHoldPad(i, updatePadButtonState);
+        }
+      };
+
+      /* Release hold voices on pointerup, pointercancel AND lostpointercapture (#5) */
+      btn.addEventListener("pointerup", handlePointerEnd);
+      btn.addEventListener("pointercancel", handlePointerEnd);
+      btn.addEventListener("lostpointercapture", handlePointerEnd);
+
+      /* Accessible keyboard click/space fallback when button has focus */
+      btn.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.repeat) {
+          e.preventDefault();
+          e.stopPropagation();
+          triggerPadDown(i, padDef, updatePadButtonState);
+        }
+      });
+      btn.addEventListener("keyup", (e) => {
+        if (e.key === "Enter" && padDef.behaviour === "hold") {
+          e.preventDefault();
+          e.stopPropagation();
+          releaseHoldPad(i, updatePadButtonState);
+        }
+      });
+
+      el.padGrid.appendChild(btn);
+      updatePadButtonState(i);
+    }
+  }
+
+  function updatePadButtonState(padIndex) {
+    const btn = el.padGrid.querySelector('.pad-btn[data-pad-index="' + padIndex + '"]');
+    if (!btn) return;
+    const reel = getCurrentReel();
+    const padDef = getPadDefForSlot(reel, padIndex);
+    const count = getActiveVoiceCount(padIndex);
+    const isCued = Boolean(appState.selectedCue && appState.selectedCue.p === padIndex);
+
+    btn.classList.toggle("is-firing", count > 0);
+    btn.classList.toggle("is-cued", isCued);
+
+    const vSpan = btn.querySelector(".pad-voices");
+    if (vSpan) {
+      vSpan.textContent = count > 0 ? (padDef.behaviour === "hold" ? "HELD" : "×" + count) : "";
+    }
+
+    const behavText = padDef.behaviour === "retrigger"
+      ? "retrigger 40ms"
+      : (padDef.behaviour === "ring" ? "ring up to 3" : "hold sustain");
+    btn.setAttribute(
+      "aria-label",
+      padDef.name + " pad, key " + padDef.key + ", behaviour " + behavText +
+      (isCued ? ", assigned to current cue" : "") +
+      (count > 0 ? ", active" : "")
+    );
+  }
+
+  function updateAllPadHighlights() {
+    for (let i = 0; i < 12; i++) updatePadButtonState(i);
+  }
+
+  function populateEditPadSelect() {
+    const reel = getCurrentReel();
+    el.editPadSelect.innerHTML = "";
+    for (let i = 0; i < 12; i++) {
+      const def = getPadDefForSlot(reel, i);
+      const opt = document.createElement("option");
+      opt.value = String(i);
+      opt.textContent = (i + 1) + ". " + def.name;
+      el.editPadSelect.appendChild(opt);
+    }
+  }
+
+  function renderCueSheet(scrollToCurrent) {
+    const reel = getCurrentReel();
+    const fps = getEffectiveFps(reel);
+    const totalFrames = getTotalFrames(reel);
+    const durTC = formatFramesToTC(totalFrames, fps);
+    const firedCount = reel.cues.filter((c) => c.fired).length;
+
+    el.sheetSummary.innerHTML = "<strong>Cue Sheet</strong> · " + firedCount + " / " + reel.cues.length + " fired";
+    el.sheetDuration.textContent = "LEN " + durTC;
+
+    /* Ensure selectedCue object reference stays valid (#1) */
+    if (appState.selectedCue && reel.cues.indexOf(appState.selectedCue) === -1) {
+      appState.selectedCue = reel.cues[0] || null;
+    }
+
+    el.cueList.innerHTML = "";
+    if (reel.cues.length === 0) {
+      const li = document.createElement("li");
+      li.className = "cue-empty";
+      li.textContent = "No cues on this reel. Use + Insert in the edit tray while idle or paused.";
+      el.cueList.appendChild(li);
+      renderEditTray();
+      updateTransportButtons();
+      updateAllPadHighlights();
+      return;
+    }
+
+    const elapsedSec = getElapsedMs() / 1000;
+    const isRunning = appState.transport === "running";
+    let currentEl = null;
+
+    reel.cues.forEach((cue, idx) => {
+      const isCurrent = cue === appState.selectedCue;
+      const padDef = getPadDefForSlot(reel, cue.p);
+      const tc = formatSecToTC(cue.t, fps);
+
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cue-row";
+      btn.dataset.cueIndex = String(idx);
+      if (isCurrent) btn.classList.add("is-current");
+      if (cue.fired) btn.classList.add("is-fired");
+
+      let deltaText = "";
+      if (isRunning && !cue.fired) {
+        const delta = cue.t - elapsedSec;
+        if (delta <= 0.5 && delta >= -0.5) {
+          btn.classList.add("is-due-now");
+          deltaText = "DUE NOW";
+        } else if (delta > 0.5 && delta <= 5.0) {
+          btn.classList.add("is-due-soon");
+          deltaText = "T-" + delta.toFixed(1) + "s";
+        } else if (delta < -0.5) {
+          btn.classList.add("is-overdue");
+          deltaText = "+" + Math.abs(delta).toFixed(1) + "s";
+        }
+      }
+
+      const pinHtml = cue.pinnedEdge
+        ? '<span class="cue-pin-tag mono">' + (cue.pinnedEdge === "head" ? "PIN 00:00:00" : "PIN END") + "</span>"
+        : "";
+      const tickHtml = cue.edited
+        ? '<span class="cue-edited-tick" title="Edited since load" aria-hidden="true">•</span>'
+        : "";
+
+      btn.innerHTML =
+        '<span class="cue-idx mono">' + String(idx + 1).padStart(2, "0") + "</span>" +
+        '<span class="cue-tc mono">' + tc + "</span>" +
+        '<span class="cue-main">' +
+          '<span class="cue-title-line">' +
+            '<span class="cue-label">' + escapeHtml(cue.x) + "</span>" +
+            tickHtml + pinHtml +
+          "</span>" +
+          '<span class="cue-sub">' + escapeHtml(padDef.name) + " · " + padDef.behaviour + "</span>" +
+        "</span>" +
+        '<span class="cue-right">' +
+          '<span class="cue-delta mono">' + deltaText + "</span>" +
+          '<span class="cue-fired-mark mono">' + (cue.fired ? "FIRED" : (isCurrent ? "NEXT" : "")) + "</span>" +
+        "</span>";
+
+      btn.setAttribute(
+        "aria-label",
+        "Cue " + (idx + 1) + ", timecode " + tc + ", " + cue.x +
+        ", pad " + padDef.name + ", behaviour " + padDef.behaviour +
+        (cue.edited ? ", edited" : "") +
+        (cue.fired ? ", fired" : (isCurrent ? ", current cue, tap to fire and advance" : ", tap to move cursor here without moving clock"))
+      );
+      if (isCurrent) {
+        btn.setAttribute("aria-current", "step");
+        currentEl = btn;
+      }
+
+      btn.addEventListener("click", () => {
+        if (cue === appState.selectedCue) {
+          /* Tap current row -> fire and advance */
+          fireCurrentCueAndAdvance();
+        } else {
+          /* Tap non-current row -> move cursor ONLY, clock unchanged (#3) */
+          appState.selectedCue = cue;
+          renderCueSheet(false);
+          announceStatus("Cursor moved to cue " + (idx + 1) + " " + cue.x + " (clock unchanged)");
+        }
+      });
+
+      li.appendChild(btn);
+      el.cueList.appendChild(li);
+    });
+
+    if (scrollToCurrent && currentEl) {
+      currentEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+
+    renderEditTray();
+    updateTransportButtons();
+    updateAllPadHighlights();
+  }
+
+  /* Lightweight 10Hz due-soon countdown highlight updater while running (avoids full DOM rebuilds) */
+  function updateDueHighlightsInPlace() {
+    const reel = getCurrentReel();
+    const elapsedSec = getElapsedMs() / 1000;
+    const isRunning = appState.transport === "running";
+    const rows = el.cueList.querySelectorAll(".cue-row");
+
+    rows.forEach((btn) => {
+      const idx = Number(btn.dataset.cueIndex);
+      const cue = reel.cues[idx];
+      if (!cue) return;
+      btn.classList.remove("is-due-soon", "is-due-now", "is-overdue");
+      const deltaEl = btn.querySelector(".cue-delta");
+      if (!deltaEl) return;
+
+      if (isRunning && !cue.fired) {
+        const delta = cue.t - elapsedSec;
+        if (delta <= 0.5 && delta >= -0.5) {
+          btn.classList.add("is-due-now");
+          deltaEl.textContent = "DUE NOW";
+        } else if (delta > 0.5 && delta <= 5.0) {
+          btn.classList.add("is-due-soon");
+          deltaEl.textContent = "T-" + delta.toFixed(1) + "s";
+        } else if (delta < -0.5) {
+          btn.classList.add("is-overdue");
+          deltaEl.textContent = "+" + Math.abs(delta).toFixed(1) + "s";
+        } else {
+          deltaEl.textContent = "";
+        }
+      } else {
+        deltaEl.textContent = "";
+      }
+    });
+  }
+
+  function renderEditTray() {
+    const lockedByRun = appState.transport === "running";
+    const hasCue = Boolean(appState.selectedCue);
+    const clockAtZero = getElapsedFrames() === 0;
+    const canEdit = !lockedByRun && !appState.guest;
+
+    el.editLockState.textContent = lockedByRun ? "LOCKED (RUNNING)" : "EDIT READY";
+
+    el.editTray.querySelectorAll(".nudge-btn").forEach((b) => {
+      b.disabled = !canEdit || !hasCue;
+    });
+
+    /* Retime to clock disabled when clock is at zero (#8) or running or no cue */
+    el.btnRetime.disabled = !canEdit || !hasCue || clockAtZero;
+    el.btnInsertCue.disabled = !canEdit;
+    el.btnDeleteCue.disabled = !canEdit || !hasCue;
+    el.editLabelInput.disabled = !canEdit || !hasCue;
+    el.editPadSelect.disabled = !canEdit || !hasCue;
+
+    if (hasCue) {
+      if (document.activeElement !== el.editLabelInput) {
+        el.editLabelInput.value = appState.selectedCue.x;
+      }
+      el.editPadSelect.value = String(appState.selectedCue.p);
+      if (appState.selectedCue.pinnedEdge) {
+        const reel = getCurrentReel();
+        const fps = getEffectiveFps(reel);
+        const edgeText = appState.selectedCue.pinnedEdge === "head"
+          ? "Pinned at reel head (00:00:00) — clamped to frame 0."
+          : "Pinned at reel end (" + formatFramesToTC(getTotalFrames(reel), fps) + ") — clamped to totalFrames.";
+        el.pinBanner.textContent = edgeText;
+        el.pinBanner.classList.add("visible");
+      } else {
+        el.pinBanner.classList.remove("visible");
+      }
+    } else {
+      el.editLabelInput.value = "";
+      el.pinBanner.classList.remove("visible");
+    }
+  }
+
+  function updateTransportButtons() {
+    const isRunning = appState.transport === "running";
+    const isOut = appState.transport === "out";
+    el.btnStartPause.dataset.running = isRunning ? "true" : "false";
+    el.btnStartPause.disabled = isOut;
+    el.icoStartPause.className = "ico " + (isRunning ? "ico-pause" : "ico-play");
+    el.lblStartPause.textContent = isRunning ? "PAUSE" : (appState.transport === "paused" ? "RESUME" : "START");
+    el.btnStartPause.setAttribute("aria-label", isRunning ? "Pause reel clock and suspend audio" : "Start reel clock");
+
+    const cue = appState.selectedCue;
+    if (cue) {
+      const idx = getSelectedCueIndex();
+      el.lblNext.textContent = "NEXT (" + String(idx + 1).padStart(2, "0") + ": " + cue.x.slice(0, 18) + (cue.x.length > 18 ? "…" : "") + ")";
+      el.btnNext.disabled = false;
+    } else {
+      el.lblNext.textContent = "NO CUE";
+      el.btnNext.disabled = true;
+    }
+
+    el.btnDuck.setAttribute("aria-pressed", audio.ducked ? "true" : "false");
+  }
+
+  function updateScratchStatusText() {
+    el.scratchStatus.textContent = "Working copy: " + appState.sourceLabel + " (autosaved to IndexedDB scratch on edit; file remains source of truth).";
+  }
+
+  /* ============================================================================
+   * 8. TRANSPORT, CUE FIRING, EDITING, REPLAY & INTERVAL LOGIC
+   * ============================================================================ */
+  function fireCurrentCueAndAdvance() {
+    const reel = getCurrentReel();
+    const cue = appState.selectedCue;
+    if (!cue) return;
+    const idx = reel.cues.indexOf(cue);
+    if (idx === -1) return;
+
+    const padDef = getPadDefForSlot(reel, cue.p);
+    triggerPadDown(cue.p, padDef, updatePadButtonState);
+    /* For hold pads triggered via NEXT/cue row, sustain briefly (650ms) then release with 180ms tail */
+    if (padDef.behaviour === "hold") {
+      setTimeout(() => {
+        if (audio.holdVoices.has(cue.p) && !appState.heldKeys.has(padDef.key)) {
+          releaseHoldPad(cue.p, updatePadButtonState);
+        }
+      }, 650);
+    }
+
+    cue.fired = true;
+    const nextIdx = idx + 1;
+    if (nextIdx < reel.cues.length) {
+      appState.selectedCue = reel.cues[nextIdx];
+    }
+    renderCueSheet(true);
+    announceStatus("Fired cue " + (idx + 1) + ": " + cue.x + " on " + padDef.name);
+  }
+
+  function startOrPauseTransport() {
+    if (appState.transport === "out") return;
+    if (appState.transport === "running") {
+      /* PAUSE: freeze clock and suspend audio */
+      appState.elapsedMs = getElapsedMs();
+      appState.transport = "paused";
+      releaseAllHolds(updatePadButtonState);
+      if (audio.ctx && audio.ctx.state === "running") {
+        audio.ctx.suspend().catch(() => {});
+      }
+      releaseWakeLock();
+      renderTopRail();
+      renderEditTray();
+      updateTransportButtons();
+      updateDueHighlightsInPlace();
+      announceStatus("Paused at " + el.clockReadout.textContent);
+    } else {
+      /* START / RESUME */
+      if (audio.ctx && audio.ctx.state === "suspended") {
+        audio.ctx.resume().catch(() => {});
+      }
+      appState.runStartPerfMs = performance.now();
+      appState.transport = "running";
+      acquireWakeLock();
+      renderTopRail();
+      renderEditTray();
+      updateTransportButtons();
+      updateDueHighlightsInPlace();
+      announceStatus("Running reel " + (appState.reelIndex + 1));
+    }
+  }
+
+  function triggerPanic() {
+    el.btnPanic.classList.add("is-panicking");
+    announceStatus("Panic fade 400ms active");
+    executePanic(
+      () => {
+        el.btnPanic.classList.remove("is-panicking");
+        el.btnTestTone.setAttribute("aria-pressed", "false");
+        el.btnTestTone.textContent = "1 kHz -18 dBFS Test Tone: OFF";
+      },
+      () => {
+        renderBedRow();
+        updateAllPadHighlights();
+      }
+    );
+  }
+
+  function toggleDuck() {
+    audio.ducked = !audio.ducked;
+    applyDuckAndStripe();
+    updateTransportButtons();
+    announceStatus(audio.ducked ? "Bed bus ducked -8 dB" : "Bed bus normal");
+  }
+
+  function sortAndKeepSelection(reel) {
+    const ref = appState.selectedCue;
+    reel.cues.sort((a, b) => a.t - b.t);
+    appState.selectedCue = ref && reel.cues.indexOf(ref) !== -1 ? ref : (reel.cues[0] || null);
+  }
+
+  function persistEdit() {
+    appState.sourceLabel = appState.programme.title + " (edited scratch)";
+    updateScratchStatusText();
+    saveScratchProgramme(appState.programme, appState.sourceLabel);
+  }
+
+  function nudgeSelectedCue(deltaFrames) {
+    if (appState.transport === "running" || appState.guest || !appState.selectedCue) return;
+    const reel = getCurrentReel();
+    const fps = getEffectiveFps(reel);
+    const totalFrames = getTotalFrames(reel);
+    const cue = appState.selectedCue;
+
+    const currentFrame = Math.round(cue.t * fps);
+    const rawTarget = currentFrame + deltaFrames;
+    const clamped = Math.max(0, Math.min(totalFrames, rawTarget));
+
+    cue.t = clamped / fps;
+    cue.edited = true;
+    cue.pinnedEdge = rawTarget <= 0 ? "head" : (rawTarget >= totalFrames ? "tail" : null);
+
+    /* Re-sort by t while preserving selectedCue object reference (#1) */
+    sortAndKeepSelection(reel);
+    renderCueSheet(true);
+    persistEdit();
+
+    const tc = formatFramesToTC(clamped, fps);
+    announceStatus(
+      cue.pinnedEdge
+        ? "Cue pinned at " + (cue.pinnedEdge === "head" ? "00:00:00" : "reel end " + tc)
+        : "Cue nudged to " + tc
+    );
+  }
+
+  function retimeSelectedCueToClock() {
+    if (appState.transport === "running" || appState.guest || !appState.selectedCue) return;
+    const elapsedFrames = getElapsedFrames();
+    if (elapsedFrames === 0) return; /* Disabled at clock zero (#8) */
+
+    const reel = getCurrentReel();
+    const fps = getEffectiveFps(reel);
+    const totalFrames = getTotalFrames(reel);
+    const clamped = Math.max(0, Math.min(totalFrames, elapsedFrames));
+    const cue = appState.selectedCue;
+
+    cue.t = clamped / fps;
+    cue.edited = true;
+    cue.pinnedEdge = clamped >= totalFrames ? "tail" : null;
+
+    sortAndKeepSelection(reel);
+    renderCueSheet(true);
+    persistEdit();
+    announceStatus("Cue retimed to clock " + formatFramesToTC(clamped, fps));
+  }
+
+  function insertNewCue() {
+    if (appState.transport === "running" || appState.guest) return;
+    const reel = getCurrentReel();
+    const fps = getEffectiveFps(reel);
+    const totalFrames = getTotalFrames(reel);
+    const elapsedFrames = getElapsedFrames();
+
+    let targetFrame = elapsedFrames;
+    if (targetFrame === 0 && appState.selectedCue) {
+      targetFrame = Math.round((appState.selectedCue.t + 2.0) * fps);
+    }
+    const clamped = Math.max(0, Math.min(totalFrames, targetFrame));
+
+    const newCue = {
+      t: clamped / fps,
+      p: appState.selectedCue ? appState.selectedCue.p : 0,
+      x: "New cue",
+      fired: false,
+      edited: true,
+      pinnedEdge: clamped === 0 ? "head" : (clamped >= totalFrames ? "tail" : null)
+    };
+    reel.cues.push(newCue);
+    appState.selectedCue = newCue;
+    sortAndKeepSelection(reel);
+    renderCueSheet(true);
+    persistEdit();
+    el.editLabelInput.focus();
+    el.editLabelInput.select();
+    announceStatus("Inserted cue at " + formatFramesToTC(clamped, fps));
+  }
+
+  function deleteSelectedCue() {
+    if (appState.transport === "running" || appState.guest || !appState.selectedCue) return;
+    const reel = getCurrentReel();
+    const idx = reel.cues.indexOf(appState.selectedCue);
+    if (idx === -1) return;
+    const removedName = appState.selectedCue.x;
+    reel.cues.splice(idx, 1);
+    appState.selectedCue = reel.cues[Math.min(idx, reel.cues.length - 1)] || null;
+    renderCueSheet(false);
+    persistEdit();
+    announceStatus("Deleted cue " + removedName);
+  }
+
+  /* Switch to a reel cleanly (stops audio, resets clock, selects cue 0) */
+  function loadReel(index, resetFired) {
+    const safeIdx = Math.max(0, Math.min(appState.programme.reels.length - 1, index));
+    stopAllFoley(0.03, null);
+    stopAllBeds(0.03, null);
+    releaseWakeLock();
+
+    appState.reelIndex = safeIdx;
+    appState.transport = "idle";
+    appState.elapsedMs = 0;
+    appState.runStartPerfMs = 0;
+
+    const reel = getCurrentReel();
+    if (resetFired) {
+      reel.cues.forEach((c) => { c.fired = false; });
+    }
+    reel.cues.sort((a, b) => a.t - b.t);
+    appState.selectedCue = reel.cues[0] || null;
+
+    if (audio.ctx && audio.ctx.state === "suspended") {
+      audio.ctx.resume().catch(() => {});
+    }
+
+    el.intervalOverlay.classList.add("hidden");
+    renderReelSelector();
+    populateEditPadSelect();
+    renderTopRail();
+    renderBedRow();
+    renderPadGrid();
+    renderCueSheet(true);
+    announceStatus("Loaded Reel " + (safeIdx + 1) + ": " + reel.title);
+  }
+
+  /* REEL END: Stop, guarantee complete audio silence BEFORE showing Interval overlay (#6) */
+  function handleReelEnd() {
+    const reel = getCurrentReel();
+    const durMs = getReelDurationSec(reel) * 1000;
+    appState.elapsedMs = durMs;
+    appState.transport = "out";
+    releaseWakeLock();
+    renderTopRail();
+    renderEditTray();
+    updateTransportButtons();
+
+    silenceBeforeInterval(() => {
+      renderBedRow();
+      updateAllPadHighlights();
+
+      const hasNext = appState.reelIndex + 1 < appState.programme.reels.length;
+      el.intervalCompleted.textContent =
+        "Finished Reel " + (appState.reelIndex + 1) + " — " + reel.title +
+        " (" + formatFramesToTC(getTotalFrames(reel), getEffectiveFps(reel)) + "). Waiting for operator.";
+
+      if (hasNext) {
+        const nextReel = appState.programme.reels[appState.reelIndex + 1];
+        const nextFps = getEffectiveFps(nextReel);
+        el.intervalNextTitle.textContent = "Reel " + (appState.reelIndex + 2) + ": " + nextReel.title;
+        el.intervalNextMeta.textContent =
+          (nextReel.gauge === "r8" ? "Reg 8" : "Super 8") + " · " + nextReel.footage + "ft · " +
+          nextFps + "fps · " + nextReel.cues.length + " cues" +
+          (nextReel.stripe ? " · MAG STRIPE (BED MUTED)" : "");
+        el.btnIntervalNext.disabled = false;
+        el.btnIntervalNext.textContent = "Load Next Reel";
+      } else {
+        el.intervalNextTitle.textContent = "End of Programme";
+        el.intervalNextMeta.textContent = "All " + appState.programme.reels.length + " reels complete.";
+        el.btnIntervalNext.disabled = true;
+        el.btnIntervalNext.textContent = "No Further Reels";
+      }
+
+      el.intervalOverlay.classList.remove("hidden");
+      announceStatus("Reel complete. Interval waiting.");
+    });
+  }
+
+  /* Replay Reel: reset every cue's fired flag, reset cursor to 0, stop voices & beds, zero clock (#6) */
+  function replayCurrentReel() {
+    loadReel(appState.reelIndex, true);
+  }
+
+  /* ============================================================================
+   * 9. MAIN ANIMATION LOOP (clock + peak level meter, resilient to dropped frames)
+   * ============================================================================ */
+  function tick() {
+    const reel = getCurrentReel();
+    if (appState.transport === "running") {
+      const elapsedMs = getElapsedMs();
+      const durMs = getReelDurationSec(reel) * 1000;
+      if (elapsedMs >= durMs) {
+        handleReelEnd();
+      } else {
+        const fps = getEffectiveFps(reel);
+        const frame = Math.floor((elapsedMs / 1000) * fps);
+        if (frame !== appState.lastRenderedFrame) {
+          appState.lastRenderedFrame = frame;
+          el.clockReadout.textContent = formatFramesToTC(frame, fps);
+        }
+        const now = performance.now();
+        if (now - appState.lastDueUpdateMs >= 100) {
+          appState.lastDueUpdateMs = now;
+          updateDueHighlightsInPlace();
+        }
+      }
+    }
+
+    /* Peak level meter from AnalyserNode (compositor-only scaleX transform) */
+    if (audio.analyser && audio.meterData) {
+      let peak = 0;
+      if (audio.analyser.getFloatTimeDomainData) {
+        audio.analyser.getFloatTimeDomainData(audio.meterData);
+        for (let i = 0; i < audio.meterData.length; i++) {
+          const v = Math.abs(audio.meterData[i]);
+          if (v > peak) peak = v;
+        }
+      } else {
+        const u8 = new Uint8Array(audio.analyser.fftSize);
+        audio.analyser.getByteTimeDomainData(u8);
+        for (let i = 0; i < u8.length; i++) {
+          const v = Math.abs((u8[i] - 128) / 128);
+          if (v > peak) peak = v;
+        }
+      }
+
+      const db = peak > 0.00001 ? 20 * Math.log10(peak) : -Infinity;
+      const norm = db === -Infinity ? 0 : Math.max(0, Math.min(1, (db + 60) / 60));
+      el.meterFill.style.transform = "scaleX(" + norm.toFixed(3) + ")";
+      el.meterFill.classList.toggle("is-hot", db >= -9 && db < -1);
+      el.meterFill.classList.toggle("is-clip", db >= -1);
+      el.meterDb.textContent = db === -Infinity ? "-inf dBFS" : db.toFixed(1) + " dBFS";
+
+      if (peak >= 0.944 && !audio.clipLatched) {
+        audio.clipLatched = true;
+        el.btnClip.classList.add("is-clipped");
+        el.btnClip.setAttribute("aria-label", "Clip latched, tap to clear");
+      }
+    }
+
+    appState.rafId = requestAnimationFrame(tick);
+  }
+
+  /* ============================================================================
+   * 10. GUEST MODE LONG-PRESS EXIT (#9), NIGHT, CURTAIN, DIM & OUTPUT PANEL
+   * ============================================================================ */
+  let guestHoldStart = 0;
+  let guestHoldRaf = null;
+  const GUEST_HOLD_MS = 800;
+
+  function setGuestMode(enabled) {
+    appState.guest = Boolean(enabled);
+    document.body.classList.toggle("mode-guest", appState.guest);
+    el.btnGuest.setAttribute("aria-pressed", appState.guest ? "true" : "false");
+    el.guestBtnLabel.textContent = appState.guest ? "Guest (Hold)" : "Guest";
+    el.guestHoldBar.style.transform = "scaleX(0)";
+    renderEditTray();
+    announceStatus(appState.guest ? "Guest mode active. Hold Guest button to exit." : "Operator mode restored");
+  }
+
+  function cancelGuestHold() {
+    guestHoldStart = 0;
+    if (guestHoldRaf) {
+      cancelAnimationFrame(guestHoldRaf);
+      guestHoldRaf = null;
+    }
+    el.guestHoldBar.style.transform = "scaleX(0)";
+  }
+
+  function startGuestHold() {
+    if (!appState.guest) return;
+    guestHoldStart = performance.now();
+    const step = () => {
+      if (!guestHoldStart) return;
+      const pct = Math.min(1, (performance.now() - guestHoldStart) / GUEST_HOLD_MS);
+      el.guestHoldBar.style.transform = "scaleX(" + pct.toFixed(3) + ")";
+      if (pct >= 1) {
+        cancelGuestHold();
+        setGuestMode(false);
+        return;
+      }
+      guestHoldRaf = requestAnimationFrame(step);
+    };
+    guestHoldRaf = requestAnimationFrame(step);
+  }
+
+  el.btnGuest.addEventListener("pointerdown", (e) => {
+    if (!appState.guest) {
+      setGuestMode(true);
+    } else {
+      try { el.btnGuest.setPointerCapture(e.pointerId); } catch (_) {}
+      startGuestHold();
+    }
+  });
+  el.btnGuest.addEventListener("pointerup", () => {
+    if (guestHoldStart) {
+      cancelGuestHold();
+      announceStatus("Hold Guest chip to unlock operator controls");
+    }
+  });
+  el.btnGuest.addEventListener("pointercancel", cancelGuestHold);
+  el.btnGuest.addEventListener("lostpointercapture", cancelGuestHold);
+  el.btnGuest.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (!appState.guest) {
+      setGuestMode(true);
+    } else if (!e.repeat) {
+      startGuestHold();
+    }
+  });
+  el.btnGuest.addEventListener("keyup", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && guestHoldStart) {
+      e.preventDefault();
+      e.stopPropagation();
+      cancelGuestHold();
+    }
+  });
+
+  el.btnNight.addEventListener("click", () => {
+    appState.night = !appState.night;
+    document.body.classList.toggle("mode-night", appState.night);
+    el.btnNight.setAttribute("aria-pressed", appState.night ? "true" : "false");
+    announceStatus(appState.night ? "Night amber mode on" : "Standard booth mode on");
+  });
+
+  el.btnCurtain.addEventListener("click", () => {
+    appState.curtain = !appState.curtain;
+    document.body.classList.toggle("mode-curtain", appState.curtain);
+    el.btnCurtain.setAttribute("aria-pressed", appState.curtain ? "true" : "false");
+    el.curtainVeil.setAttribute("aria-hidden", appState.curtain ? "false" : "true");
+    announceStatus(appState.curtain ? "Curtain active" : "Curtain lifted");
+  });
+
+  el.dimSlider.addEventListener("input", () => {
+    const pct = Math.max(0, Math.min(75, Number(el.dimSlider.value) || 0));
+    el.dimScrim.style.opacity = String(pct / 100);
+  });
+
+  /* Output Drawer & Audio Controls */
+  async function refreshAudioDevices() {
+    el.deviceSelect.innerHTML = "";
+    const defOpt = document.createElement("option");
+    defOpt.value = "";
+    defOpt.textContent = "System Default Output (3.5mm / Line Out)";
+    el.deviceSelect.appendChild(defOpt);
+
+    const canSink = Boolean(audio.ctx && typeof audio.ctx.setSinkId === "function");
+    if (navigator.mediaDevices && typeof navigator.mediaDevices.enumerateDevices === "function") {
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const outputs = devices.filter((d) => d.kind === "audiooutput");
+        outputs.forEach((d, idx) => {
+          if (!d.deviceId || d.deviceId === "default") return;
+          const opt = document.createElement("option");
+          opt.value = d.deviceId;
+          opt.textContent = d.label || ("Audio Output " + (idx + 1));
+          el.deviceSelect.appendChild(opt);
+        });
+        el.deviceNote.textContent = canSink
+          ? "Select hardware sink for AudioContext output."
+          : "Output routing follows iPadOS / browser system audio device (3.5mm jack).";
+      } catch (_) {
+        el.deviceNote.textContent = "Device list unavailable; using system default output.";
+      }
+    } else {
+      el.deviceNote.textContent = "Device enumeration unavailable; using system default output.";
+    }
+  }
+
+  async function refreshStorageEstimate() {
+    if (navigator.storage && typeof navigator.storage.estimate === "function") {
+      try {
+        const est = await navigator.storage.estimate();
+        const usedMB = ((est.usage || 0) / (1024 * 1024)).toFixed(2);
+        const quotaMB = ((est.quota || 0) / (1024 * 1024)).toFixed(1);
+        const persisted = navigator.storage.persisted ? await navigator.storage.persisted() : false;
+        el.storageEstimate.textContent =
+          "Used: " + usedMB + " MB / Quota: " + quotaMB + " MB · Persistent: " + (persisted ? "Yes" : "Browser-managed");
+        return;
+      } catch (_) {}
+    }
+    el.storageEstimate.textContent = "Storage estimate API unavailable in this browser.";
+  }
+
+  function openOutputDrawer() {
+    el.outputDrawer.classList.add("open");
+    el.btnOutput.setAttribute("aria-expanded", "true");
+    refreshAudioDevices();
+    refreshStorageEstimate();
+    updateScratchStatusText();
+  }
+
+  function closeOutputDrawer() {
+    el.outputDrawer.classList.remove("open");
+    el.btnOutput.setAttribute("aria-expanded", "false");
+    el.btnOutput.focus();
+  }
+
+  el.btnOutput.addEventListener("click", openOutputDrawer);
+  el.btnCloseOutput.addEventListener("click", closeOutputDrawer);
+  el.outputDrawer.addEventListener("click", (e) => {
+    if (e.target === el.outputDrawer) closeOutputDrawer();
+  });
+
+  el.deviceSelect.addEventListener("change", async () => {
+    if (audio.ctx && typeof audio.ctx.setSinkId === "function") {
+      try {
+        await audio.ctx.setSinkId(el.deviceSelect.value);
+        announceStatus("Audio output device updated");
+      } catch (_) {
+        el.deviceNote.textContent = "Browser declined sink change; using system audio output.";
+      }
+    }
+  });
+
+  el.btnChStereo.addEventListener("click", () => {
+    applyChannelMode(false);
+    el.btnChStereo.setAttribute("aria-pressed", "true");
+    el.btnChMono.setAttribute("aria-pressed", "false");
+  });
+
+  el.btnChMono.addEventListener("click", () => {
+    applyChannelMode(true);
+    el.btnChStereo.setAttribute("aria-pressed", "false");
+    el.btnChMono.setAttribute("aria-pressed", "true");
+  });
+
+  el.trimSlider.addEventListener("input", () => {
+    const db = Number(el.trimSlider.value);
+    applyTrimDb(db);
+    el.trimReadout.textContent = (db > 0 ? "+" : "") + db.toFixed(1) + " dB";
+  });
+
+  el.btnLimiter.addEventListener("click", () => {
+    const next = !audio.limiterOn;
+    applyLimiterRouting(next);
+    el.btnLimiter.setAttribute("aria-pressed", next ? "true" : "false");
+    el.btnLimiter.textContent = next ? "ON" : "BYPASS";
+  });
+
+  el.offsetInput.addEventListener("change", () => {
+    const val = Math.max(0, Math.min(500, Math.round(Number(el.offsetInput.value) || 0)));
+    el.offsetInput.value = String(val);
+    audio.offsetMs = val;
+  });
+
+  el.btnTestTone.addEventListener("click", () => {
+    const on = toggleTestTone();
+    el.btnTestTone.setAttribute("aria-pressed", on ? "true" : "false");
+    el.btnTestTone.textContent = "1 kHz -18 dBFS Test Tone: " + (on ? "ON" : "OFF");
+  });
+
+  el.btnClip.addEventListener("click", () => {
+    audio.clipLatched = false;
+    el.btnClip.classList.remove("is-clipped");
+    el.btnClip.setAttribute("aria-label", "Output clip indicator, normal");
+  });
+
+  /* Save & Load .cuegate.json */
+  el.btnSaveJson.addEventListener("click", () => {
+    const json = serializeForExport(appState.programme);
+    const slug = (appState.programme.title || "cuegate-show")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "cuegate-show";
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = slug + ".cuegate.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    announceStatus("Exported " + slug + ".cuegate.json");
+  });
+
+  el.btnLoadJson.addEventListener("click", () => {
+    el.fileJsonInput.value = "";
+    el.fileJsonInput.click();
+  });
+
+  el.fileJsonInput.addEventListener("change", async () => {
+    const file = el.fileJsonInput.files && el.fileJsonInput.files[0];
+    if (!file) return;
+    let rawText = "";
+    try {
+      rawText = await file.text();
+    } catch (_) {
+      showImportError("Line 1: Could not read selected file.");
+      return;
+    }
+
+    const result = validateShowJsonText(rawText);
+    if (!result.ok) {
+      appState.pendingImport = null;
+      showImportError(result.error);
+      return;
+    }
+
+    appState.pendingImport = { programme: result.programme, fileName: file.name };
+    const s = result.summary;
+    el.importBox.className = "import-box visible is-ready";
+    el.importBox.innerHTML =
+      '<div><strong>Validated: ' + escapeHtml(file.name) + '</strong></div>' +
+      '<div class="mono">Title: ' + escapeHtml(s.title) + '</div>' +
+      '<div class="mono">Reels: ' + s.reelCount + (s.stripedCount ? " (" + s.stripedCount + " striped)" : "") +
+      ' · Cues: ' + s.totalCues + ' · Longest gap: ' + formatGapSec(s.longestGap) +
+      (s.longestGapReel ? " (" + escapeHtml(s.longestGapReel) + ")" : "") + '</div>' +
+      '<div class="import-actions">' +
+        '<button id="btn-confirm-import" type="button" class="action-btn action-btn-primary" style="flex:1">Confirm Load</button>' +
+        '<button id="btn-cancel-import" type="button" class="action-btn">Cancel</button>' +
+      '</div>';
+
+    document.getElementById("btn-confirm-import").addEventListener("click", () => {
+      if (!appState.pendingImport) return;
+      appState.programme = appState.pendingImport.programme;
+      appState.sourceLabel = appState.pendingImport.fileName;
+      appState.pendingImport = null;
+      el.importBox.className = "import-box";
+      el.importBox.innerHTML = "";
+      saveScratchProgramme(appState.programme, appState.sourceLabel);
+      updateScratchStatusText();
+      loadReel(0, true);
+      closeOutputDrawer();
+      announceStatus("Loaded show " + appState.programme.title);
+    });
+
+    document.getElementById("btn-cancel-import").addEventListener("click", () => {
+      appState.pendingImport = null;
+      el.importBox.className = "import-box";
+      el.importBox.innerHTML = "";
+    });
+  });
+
+  function showImportError(message) {
+    el.importBox.className = "import-box visible is-error";
+    el.importBox.innerHTML =
+      '<div><strong>Load Aborted (Live Programme Untouched)</strong></div>' +
+      '<div class="mono">' + escapeHtml(message) + "</div>";
+  }
+
+  el.btnResetDemo.addEventListener("click", async () => {
+    await clearScratchProgramme();
+    appState.programme = createDemoProgramme();
+    appState.sourceLabel = "Built-in demo programme";
+    appState.pendingImport = null;
+    el.importBox.className = "import-box";
+    el.importBox.innerHTML = "";
+    updateScratchStatusText();
+    loadReel(0, true);
+    announceStatus("Restored built-in demo programme");
+  });
+
+  /* ============================================================================
+   * 11. WIRE TRANSPORT, EDIT TRAY, INTERVAL & KEYBOARD SHORTCUTS
+   * ============================================================================ */
+  el.reelSelect.addEventListener("change", () => {
+    const idx = Number(el.reelSelect.value);
+    if (Number.isInteger(idx)) loadReel(idx, false);
+  });
+
+  el.btnStartPause.addEventListener("click", startOrPauseTransport);
+  el.btnNext.addEventListener("click", fireCurrentCueAndAdvance);
+  el.btnDuck.addEventListener("click", toggleDuck);
+  el.btnPanic.addEventListener("click", triggerPanic);
+
+  el.editTray.querySelectorAll(".nudge-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      nudgeSelectedCue(Number(btn.dataset.nudge));
+    });
+  });
+
+  el.btnRetime.addEventListener("click", retimeSelectedCueToClock);
+  el.btnInsertCue.addEventListener("click", insertNewCue);
+  el.btnDeleteCue.addEventListener("click", deleteSelectedCue);
+
+  el.editLabelInput.addEventListener("input", () => {
+    if (appState.transport === "running" || appState.guest || !appState.selectedCue) return;
+    const val = el.editLabelInput.value;
+    appState.selectedCue.x = val.trim() ? val : "Untitled cue";
+    appState.selectedCue.edited = true;
+    renderCueSheet(false);
+    persistEdit();
+  });
+
+  el.editPadSelect.addEventListener("change", () => {
+    if (appState.transport === "running" || appState.guest || !appState.selectedCue) return;
+    const p = Number(el.editPadSelect.value);
+    if (Number.isInteger(p) && p >= 0 && p <= 11) {
+      appState.selectedCue.p = p;
+      appState.selectedCue.edited = true;
+      renderCueSheet(false);
+      persistEdit();
+    }
+  });
+
+  el.btnIntervalNext.addEventListener("click", () => {
+    if (appState.reelIndex + 1 < appState.programme.reels.length) {
+      loadReel(appState.reelIndex + 1, true);
+    }
+  });
+
+  el.btnIntervalReplay.addEventListener("click", replayCurrentReel);
+
+  /* Global Keyboard Shortcuts: 1-9 (plus 0/-/=) pads, Space panic, Enter next, X duck */
+  const KEY_TO_PAD = new Map(PAD_DEFS.map((p, idx) => [p.key, idx]));
+
+  function isTypingTarget(target) {
+    if (!target) return false;
+    const tag = target.tagName;
+    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (!el.startOverlay.classList.contains("hidden") || !el.preflightOverlay.classList.contains("hidden")) {
+      return;
+    }
+    if (el.outputDrawer.classList.contains("open")) {
+      if (e.key === "Escape") closeOutputDrawer();
+      return;
+    }
+    if (!el.intervalOverlay.classList.contains("hidden")) {
+      return;
+    }
+    if (isTypingTarget(e.target)) return;
+
+    if (e.code === "Space" || e.key === " ") {
+      e.preventDefault();
+      if (!e.repeat) triggerPanic();
+      return;
+    }
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (!e.repeat) fireCurrentCueAndAdvance();
+      return;
+    }
+    if (e.key === "x" || e.key === "X") {
+      e.preventDefault();
+      if (!e.repeat) toggleDuck();
+      return;
+    }
+
+    if (KEY_TO_PAD.has(e.key)) {
+      e.preventDefault();
+      if (e.repeat) return;
+      const padIdx = KEY_TO_PAD.get(e.key);
+      const reel = getCurrentReel();
+      const padDef = getPadDefForSlot(reel, padIdx);
+      appState.heldKeys.add(e.key);
+      triggerPadDown(padIdx, padDef, updatePadButtonState);
+    }
+  });
+
+  document.addEventListener("keyup", (e) => {
+    if (!KEY_TO_PAD.has(e.key)) return;
+    appState.heldKeys.delete(e.key);
+    const padIdx = KEY_TO_PAD.get(e.key);
+    const reel = getCurrentReel();
+    const padDef = getPadDefForSlot(reel, padIdx);
+    if (padDef.behaviour === "hold") {
+      releaseHoldPad(padIdx, updatePadButtonState);
+    }
+  });
+
+  /* ============================================================================
+   * 12. INITIALIZATION -> SINGLE START OVERLAY -> PREFLIGHT -> ARM CONSOLE
+   * ============================================================================ */
+  function renderPreflightResults(checks) {
+    el.pfList.innerHTML = "";
+    let allPass = true;
+    checks.forEach((chk) => {
+      if (!chk.pass) allPass = false;
+      const li = document.createElement("li");
+      li.className = "pf-item";
+      li.innerHTML =
+        '<div><div class="pf-name">' + escapeHtml(chk.name) + '</div>' +
+        '<div class="pf-detail mono">' + escapeHtml(chk.detail) + '</div></div>' +
+        '<span class="pf-status ' + (chk.pass ? "pass" : "fail") + '">' +
+          '<span class="ico ' + (chk.pass ? "ico-check" : "ico-x") + '" aria-hidden="true"></span>' +
+          '<span>' + (chk.pass ? "PASS" : "FAIL") + '</span>' +
+        '</span>';
+      el.pfList.appendChild(li);
+    });
+    el.btnArm.disabled = !allPass;
+  }
+
+  async function runStartupAndPreflight() {
+    el.btnInitStart.disabled = true;
+    el.btnInitStart.textContent = "INITIALIZING...";
+
+    /* 1. Restore IndexedDB scratch if valid, else use built-in demo programme */
+    let progOk = false;
+    let progDetail = "";
+    try {
+      const scratch = await loadScratchProgramme();
+      if (scratch && scratch.programme && Array.isArray(scratch.programme.reels) && scratch.programme.reels.length > 0) {
+        appState.programme = cloneCleanProgramme(scratch.programme);
+        appState.sourceLabel = scratch.sourceLabel || "Restored scratch copy";
+        progOk = true;
+        progDetail = appState.programme.title + " (" + appState.programme.reels.length + " reels, restored scratch)";
+      } else {
+        appState.programme = createDemoProgramme();
+        appState.sourceLabel = "Built-in demo programme";
+        progOk = appState.programme.reels.length === 3;
+        progDetail = appState.programme.title + " (" + appState.programme.reels.length + " demo reels)";
+      }
+    } catch (_) {
+      appState.programme = createDemoProgramme();
+      progOk = true;
+      progDetail = appState.programme.title + " (demo fallback)";
+    }
+
+    /* 2. Start AudioContext inside user gesture */
+    let audioOk = false;
+    let audioDetail = "";
+    try {
+      const ctx = initAudioGraph();
+      if (ctx.state === "suspended") await ctx.resume();
+      audioOk = ctx.state === "running";
+      audioDetail = "AudioContext " + ctx.state + " @ " + ctx.sampleRate + " Hz";
+    } catch (err) {
+      audioDetail = err && err.message ? err.message : "Failed to start AudioContext";
+    }
+
+    /* 3. Synthesize & verify all foley + bed buffers into Map */
+    let cuesDecodeOk = false;
+    let cuesDecodeDetail = "";
+    if (audio.ctx) {
+      try {
+        cuesDecodeOk = synthesizeAllBuffers(audio.ctx);
+        cuesDecodeDetail = bufferMap.size + " synthetic buffers ready in RAM Map (12 foley + 4 beds)";
+      } catch (err) {
+        cuesDecodeDetail = "Synthesis error: " + (err && err.message ? err.message : "unknown");
+      }
+    } else {
+      cuesDecodeDetail = "Audio engine unavailable";
+    }
+
+    /* 4. Wake lock availability */
+    const wakeLockOk = Boolean("wakeLock" in navigator && navigator.wakeLock && typeof navigator.wakeLock.request === "function");
+    const wakeLockDetail = wakeLockOk
+      ? "Screen Wake Lock API available (engages while running)"
+      : "Screen Wake Lock API unsupported in this browser";
+
+    /* 5. Storage persistence requested */
+    let persistOk = false;
+    let persistDetail = "";
+    if (navigator.storage && typeof navigator.storage.persist === "function") {
+      try {
+        const granted = await navigator.storage.persist();
+        persistOk = true; /* Requested cleanly; show grant status */
+        persistDetail = granted ? "Persistent storage granted" : "Requested (browser policy manages quota)";
+      } catch (_) {
+        persistOk = false;
+        persistDetail = "navigator.storage.persist() rejected";
+      }
+    } else {
+      persistOk = false;
+      persistDetail = "StorageManager.persist() unsupported";
+    }
+
+    /* 6. Clock at zero */
+    appState.elapsedMs = 0;
+    appState.transport = "idle";
+    const clockOk = appState.elapsedMs === 0 && appState.transport === "idle";
+    const clockDetail = "00:00:00 (state: idle)";
+
+    /* Offline Blob Service Worker (silent catch) */
+    registerBlobServiceWorker();
+
+    renderPreflightResults([
+      { name: "Programme loaded",              pass: progOk,       detail: progDetail },
+      { name: "Audio engine starts",           pass: audioOk,      detail: audioDetail },
+      { name: "All cues decode",               pass: cuesDecodeOk, detail: cuesDecodeDetail },
+      { name: "Wake lock available",           pass: wakeLockOk,   detail: wakeLockDetail },
+      { name: "Storage persistence requested", pass: persistOk,    detail: persistDetail },
+      { name: "Clock at zero",                 pass: clockOk,      detail: clockDetail }
+    ]);
+
+    el.startOverlay.classList.add("hidden");
+    el.preflightOverlay.classList.remove("hidden");
+  }
+
+  function enterConsole() {
+    el.preflightOverlay.classList.add("hidden");
+    el.app.removeAttribute("aria-hidden");
+    loadReel(0, false);
+    updateScratchStatusText();
+    if (!appState.rafId) {
+      appState.rafId = requestAnimationFrame(tick);
+    }
+    announceStatus("Cue Gate armed. Reel 1 ready at 00:00:00.");
+  }
+
+  el.btnInitStart.addEventListener("click", runStartupAndPreflight);
+  el.btnArm.addEventListener("click", enterConsole);
+  el.btnRunAnyway.addEventListener("click", enterConsole);
+
+  /* Boot check: verify AudioContext availability, then enable single START trigger */
+  (function bootVerifyAudioContext() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) {
+      el.startAudioCheck.textContent = "Web Audio API verified. Ready to unlock audio engine and run booth preflight.";
+      el.btnInitStart.disabled = false;
+    } else {
+      el.startAudioCheck.textContent = "Web Audio API is unavailable in this browser. Cue Gate requires Web Audio to synthesize foley.";
+      el.btnInitStart.disabled = true;
+    }
+  })();
+})();
+</script>
 </body>
 </html>
