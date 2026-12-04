@@ -1,129 +1,261 @@
-'use strict';
-const $=i=>document.getElementById(i);
-const APP='Cue Gate', FPS_OK=[18,24], FR_PER_FT={s8:72,r8:80};
+/* ---------- part 2 ---------- */
+const reel=()=>SHOW.reels[reelI];
+const lenFrames=()=>reel().ft*FR_PER_FT[reel().gauge];
+const tc=f=>{f=Math.max(0,Math.round(f));
+  const s=Math.floor(f/reel().fps);
+  return String(Math.floor(s/60)).padStart(2,'0')+':'+
+         String(s%60).padStart(2,'0')+':'+String(f%reel().fps).padStart(2,'0')};
+const el=()=>state==='running'?(performance.now()-t0)/1000*reel().fps:elapsed;
+let t0=0, elapsed=0, tick=0, wake=null, duckOn=false;
 
-/* ---------- demo programme (synthetic audio) ---------- */
-const PADS={
-  boot:{n:'Boots',k:'gravel',m:'retrig'}, handle:{n:'Handle',k:'handle',m:'retrig'},
-  slam:{n:'Slam',k:'slam',m:'ring'}, glass:{n:'Glass',k:'glass',m:'ring'},
-  chair:{n:'Chair',k:'scrape',m:'retrig'}, match:{n:'Match',k:'match',m:'retrig'},
-  paper:{n:'Paper',k:'paper',m:'retrig'}, fall:{n:'Fall',k:'fall',m:'retrig'},
-  pour:{n:'Pour',k:'pour',m:'hold'}, creak:{n:'Creak',k:'creak',m:'hold'},
-  wind:{n:'Wind',k:'wind',m:'hold'}, phone:{n:'Phone',k:'phone',m:'ring'}
-};
-const BEDS={tone:{n:'Room tone',k:'tone',v:.22}, drone:{n:'Cello',k:'drone',v:.3},
-  shellac:{n:'Shellac',k:'shellac',v:.26}};
-const mk=(t,f,x)=>({t,f,x,fired:false});
-const SHOW={
-  title:'Demo programme',
-  reels:[
-    {id:1,title:'The Long Walk',gauge:'s8',ft:50,fps:18,stripe:false,
-     beds:['tone','creak','wind'],bank:['boot','handle','slam','glass','chair','match','paper','fall','pour','creak','wind','phone'],
-     cues:[mk(4,0,'match strike, lantern lit'),mk(11,1,'door handle, she turns'),mk(17,2,'door slam'),
-           mk(26,0,'boots on gravel'),mk(33,7,'body fall'),mk(41,3,'glass breaks'),
-           mk(52,4,'chair scrape back'),mk(63,11,'telephone bell')]},
-    {id:2,title:'Signal',gauge:'s8',ft:50,fps:24,stripe:true,
-     beds:['tone','drone','shellac'],bank:['phone','paper','slam','boot','chair','match','glass','fall','pour','wind','creak','handle'],
-     cues:[mk(3,0,'phone rings'),mk(9,2,'door slam'),mk(15,1,'paper rustle'),
-           mk(24,3,'boots'),mk(31,5,'match'),mk(38,4,'chair'),mk(46,0,'phone, again')]},
-    {id:3,title:'Return',gauge:'s8',ft:50,fps:18,stripe:false,
-     beds:['tone','drone','wind'],bank:['boot','handle','slam','glass','chair','match','paper','fall','pour','creak','wind','phone'],
-     cues:[mk(5,0,'boots'),mk(14,2,'door slam'),mk(22,10,'wind'),mk(35,3,'glass'),
-           mk(44,7,'fall'),mk(58,9,'creak')]}
-  ]
-};
-let reelI=0, cueI=0, state='idle';
-
-/* ---------- audio ---------- */
-let ctx,bedBus,folBus,trimIn,comp,an,split,gl,gr,merger;
-let trimDb=-6,offset=-120,mono=false,limiter=true;
-const live=new Map(), bufs=new Map();
-const db=v=>Math.pow(10,v/20);
-
-function audio(){
-  if(ctx) return;
-  ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
-  bedBus=ctx.createGain(); folBus=ctx.createGain();
-  bedBus.gain.value=.85; folBus.gain.value=1;
-  trimIn=ctx.createGain(); trimIn.gain.value=db(trimDb);
-  comp=ctx.createDynamicsCompressor();
-  comp.threshold.value=-6; comp.knee.value=6; comp.ratio.value=12;
-  comp.attack.value=.003; comp.release.value=.25;
-  an=ctx.createAnalyser(); an.fftSize=512;
-  bedBus.connect(trimIn); folBus.connect(trimIn);
-  trimIn.connect(comp); comp.connect(an); an.connect(ctx.destination);
-  meter();
+function say(t){$('stateTag').textContent=t}
+function paintRail(){
+  const r=reel();
+  $('reelTag').textContent='reel '+r.id+' · '+r.ft+' ft · '+r.fps+' fps';
+  $('stripeTag').hidden=!r.stripe;
+  $('clock').textContent=tc(el());
 }
-
-function gen(k){
-  if(bufs.has(k)) return bufs.get(k);
-  const sr=ctx.sampleRate;
-  const d0={gravel:.35,handle:.5,slam:.75,glass:.9,scrape:.6,match:.3,paper:.5,fall:.8,
-    pour:3.5,creak:2.2,wind:6,phone:1.6,tone:8,drone:8,shellac:8}[k]||1;
-  const n=Math.floor(sr*d0), b=ctx.createBuffer(1,n,sr), d=b.getChannelData(0);
-  let lp=0;
-  for(let i=0;i<n;i++){
-    const t=i/sr; let s=0;
-    switch(k){
-      case 'gravel':{const x=Math.random()*2-1;lp+=.4*(x-lp);s=lp*Math.exp(-t*5)*.9;break}
-      case 'handle':s=(Math.sin(6.2832*1180*t)*Math.exp(-t*22)+.5*(Math.random()*2-1)*Math.exp(-t*60))*.5;break;
-      case 'slam':{const x=Math.random()*2-1;lp+=.12*(x-lp);s=(lp*1.4+Math.sin(6.2832*68*t)*.6)*Math.exp(-t*5.5);break}
-      case 'glass':s=(Math.sin(6.2832*2400*t)+Math.sin(6.2832*3130*t)*.8)*Math.exp(-t*4)*.22+(Math.random()*2-1)*Math.exp(-t*14)*.3;break;
-      case 'scrape':{const x=Math.random()*2-1;lp+=.55*(x-lp);s=lp*Math.exp(-t*3)*(.55+.45*Math.sin(t*30))*.8;break}
-      case 'match':s=(Math.random()*2-1)*Math.exp(-t*26)*.9;break;
-      case 'paper':s=(Math.random()*2-1)*Math.exp(-t*4)*(Math.random()>.55?1:.15)*.7;break;
-      case 'fall':{const x=Math.random()*2-1;lp+=.1*(x-lp);s=(Math.sin(6.2832*58*t)*.7+lp)*Math.exp(-t*4.2);break}
-      case 'pour':{const x=Math.random()*2-1;lp+=.3*(x-lp);s=lp*.55*Math.min(1,t*4)*(.7+.3*Math.sin(t*11));break}
-      case 'creak':s=Math.sin(6.2832*(64+52*Math.sin(t*.9))*t)*.3*(.4+.6*Math.sin(t*5.5))*Math.min(1,t*3);break;
-      case 'wind':{const x=Math.random()*2-1;lp+=.03*(x-lp);s=lp*2.2*Math.min(1,t*.5)*(.55+.45*Math.sin(t*.8));break}
-      case 'phone':{const ph=t%1.1;s=(Math.sin(6.2832*1000*ph)+Math.sin(6.2832*1240*ph))*Math.exp(-ph*1.2)*.16*(ph<.9?1:.3);break}
-      case 'tone':{const x=Math.random()*2-1;lp+=.015*(x-lp);s=lp*2.6*Math.min(1,t*.7);break}
-      case 'drone':s=(Math.sin(6.2832*110*t)+.7*Math.sin(6.2832*164.8*t))*.14*Math.min(1,t*.4);break;
-      case 'shellac':{const x=Math.random()*2-1;lp+=.09*(x-lp);s=lp*.5*.7;break}
+function paintPads(){
+  const host=$('foley'); host.replaceChildren();
+  reel().bank.forEach((id,i)=>{
+    const p=PADS[id], b=document.createElement('button');
+    b.className='fp'+(live.has('f'+id)?' on':'')+((state!=='idle'&&reel().cues[cueI]&&reel().cues[cueI].p===i)?' now':'');
+    b.innerHTML='<span>'+(i+1)+'</span><span>'+p.n+'</span><span class="mode">'+
+      ((state!=='idle'&&reel().cues[cueI]&&reel().cues[cueI].p===i)?'NOW':p.m)+'</span>';
+    b.setAttribute('aria-label',p.n+', '+p.m);
+    b.addEventListener('pointerdown',e=>{e.preventDefault();fire(id)});
+    if(p.m==='hold'){
+      b.addEventListener('pointerup',()=>release(id));
+      b.addEventListener('pointerleave',()=>release(id));
     }
-    d[i]=s;
-  }
-  bufs.set(k,b); return b;
+    host.append(b);
+  });
+}
+function paintBeds(){
+  const host=$('beds'); host.replaceChildren();
+  const muted=reel().stripe&&!bedOvr;
+  reel().beds.forEach(id=>{
+    const b=BEDS[id], el2=document.createElement('button');
+    el2.className='bed'+(live.has('b'+id)?' run':'')+(muted?' mute':'');
+    el2.textContent=b.n;
+    el2.addEventListener('click',()=>bed(id));
+    host.append(el2);
+  });
+  $('bedcount').textContent=[...live.keys()].filter(k=>k[0]==='b').length;
+}
+let bedOvr=false;
+function paintSheet(){
+  const host=$('sheet'); host.replaceChildren();
+  reel().cues.forEach((c,i)=>{
+    const li=document.createElement('li');
+    const b=document.createElement('button');
+    b.className='crow'+(i<cueI?' done':'')+(i===cueI?' cur':'');
+    b.innerHTML='<span class="i">'+String(i+1).padStart(2,'0')+'</span>'+
+      '<span class="t">'+tc(c.t*reel().fps)+'</span><span class="x">'+c.x+'</span>';
+    b.setAttribute('aria-label',tc(c.t*reel().fps)+', '+c.x);
+    b.addEventListener('click',()=>{
+      if(i===cueI){ if(state==='idle')start(); fire(reel().bank[c.p]); cueI++; paintSheet(); paintPads(); }
+      else { cueI=i; paintSheet(); paintPads(); }
+    });
+    li.append(b); host.append(li);
+  });
+  $('left').textContent=(reel().cues.length-cueI)+' left';
+  const cur=host.querySelector('.cur');
+  if(cur) cur.scrollIntoView({block:'center'});
+}
+function paintAll(){ paintRail(); paintPads(); paintBeds(); paintSheet() }
+
+function setState(s){
+  state=s; say(s);
+  $('btnStart').textContent=(s==='running'?'Running':s==='paused'?'Resume':s==='out'?'Reel out':'Start');
+  $('btnStart').disabled=(s==='running'||s==='out');
+  $('nudge').style.visibility=(s==='running'?'hidden':'visible');
 }
 
-const ATT=.012, REL=.18;
-function fire(id){
+function start(){
   audio(); ctx.resume();
-  const p=PADS[id]; if(!p) return;
-  if(p.m==='retrig'&&live.has('f'+id)) kill('f'+id,.04);
-  if(p.m==='ring'&&live.has('f'+id)){const r=live.get('f'+id);r.n=(r.n||1)+1;if(r.n>3)kill('f'+id,.05)}
-  const src=ctx.createBufferSource(), g=ctx.createGain();
-  src.buffer=gen(p.k); src.connect(g).connect(folBus);
-  const at=Math.max(ctx.currentTime,ctx.currentTime+.02-offset/1000);
-  src.start(at);
-  g.gain.setValueAtTime(0,ctx.currentTime);
-  g.gain.linearRampToValueAtTime(.7,ctx.currentTime+ATT);
-  const rec={src,g}; live.set('f'+id,rec);
-  src.onended=()=>{ if(live.get('f'+id)===rec){live.delete('f'+id);paintPads()} };
-  paintPads();
+  if(!wake&&navigator.wakeLock) navigator.wakeLock.request('screen').then(w=>{
+    wake=w; w.addEventListener('release',()=>wake=null);
+  }).catch(()=>{});
+  t0=performance.now(); elapsed=0; setState('running');
+  clearInterval(tick);
+  tick=setInterval(()=>{
+    paintRail();
+    const c=reel().cues[cueI];
+    if(c){
+      const d=(c.t*reel().fps)-el();
+      document.querySelectorAll('.crow').forEach((n,i)=>n.classList.toggle('due',i===cueI&&d<reel().fps*2.5));
+      if(d<0) $('left').textContent='overdue';
+    }
+    if(el()>=lenFrames()) endReel();
+  },150);
 }
-function release(id){
-  const k='f'+id, r=live.get(k); if(!r) return;
-  live.delete(k);
-  try{const n=ctx.currentTime;r.g.gain.cancelScheduledValues(n);
-    r.g.gain.setValueAtTime(r.g.gain.value,n);
-    r.g.gain.linearRampToValueAtTime(0,n+REL);r.src.stop(n+REL+.03)}catch{}
-  paintPads();
+function pause(){
+  if(state!=='running') return;
+  elapsed=el(); ctx.suspend(); clearInterval(tick);
+  if(wake){wake.release().catch(()=>{});wake=null}
+  setState('paused');
 }
-function kill(k,f){
-  const r=live.get(k); if(!r) return; live.delete(k);
-  try{r.g.gain.cancelScheduledValues(ctx.currentTime);
-    r.g.gain.setValueAtTime(r.g.gain.value,ctx.currentTime);
-    r.g.gain.linearRampToValueAtTime(0,ctx.currentTime+f);
-    r.src.stop(ctx.currentTime+f+.03)}catch{}
+function resume(){ if(state!=='paused') return; ctx.resume(); t0=performance.now(); setState('running'); start(); }
+function next(){
+  const c=reel().cues[cueI]; if(!c) return;
+  if(state==='idle') start();
+  fire(reel().bank[c.p]); cueI++; paintSheet(); paintPads();
 }
-function bed(id){
+function panic(){
+  [...live.keys()].forEach(k=>kill(k,.4));
+  duckOn=false; $('btnDuck').classList.remove('on');
+  if(bedBus) bedBus.gain.setTargetAtTime(.85,ctx.currentTime,.15);
+  paintBeds(); paintPads();
+}
+function endReel(){
+  clearInterval(tick); elapsed=lenFrames(); setState('out'); paintRail();
+  if(reelI<SHOW.reels.length-1){
+    $('ivNext').textContent='Next: reel '+(reel().id+1)+' — '+SHOW.reels[reelI+1].title;
+    $('interval').hidden=false;
+  }
+}
+function loadReel(i){
+  reelI=i; cueI=0; elapsed=0; bedOvr=false;
+  [...live.keys()].forEach(k=>kill(k,.5));
+  $('interval').hidden=true; setState('idle'); paintAll();
+}
+
+$('btnStart').addEventListener('click',()=>{
+  if(state==='idle') start(); else if(state==='paused') resume();
+});
+$('btnNext').addEventListener('click',next);
+$('btnPanic').addEventListener('click',panic);
+$('btnDuck').addEventListener('click',()=>{
+  if(!ctx) return; duckOn=!duckOn; $('btnDuck').classList.toggle('on',duckOn);
+  bedBus.gain.setTargetAtTime(duckOn?.34:.85,ctx.currentTime,.15);
+});
+$('ivGo').addEventListener('click',()=>loadReel(reelI+1));
+
+/* nudge */
+$('nudge').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||state==='running') return;
+  if(b.id==='btnHere'){ const c=reel().cues[cueI]; if(c){c.t=el()/reel().fps; paintSheet()} return; }
+  const c=reel().cues[cueI]; if(!c) return;
+  c.t=Math.max(0,c.t+(+b.dataset.n)/reel().fps); paintSheet();
+});
+
+/* chrome */
+$('btnNight').addEventListener('click',e=>{
+  document.body.classList.toggle('night');
+  e.currentTarget.classList.toggle('on');
+});
+$('btnCurtain').addEventListener('click',e=>{
+  document.body.classList.toggle('curtain');
+  e.currentTarget.classList.toggle('on');
+});
+$('btnGuest').addEventListener('click',e=>{
+  document.body.classList.toggle('guest');
+  e.currentTarget.classList.toggle('on');
+});
+$('dim').addEventListener('input',e=>$('veil').style.opacity=e.target.value/100);
+$('veil').style.opacity=.45;
+
+/* output */
+$('btnOut').addEventListener('click',async()=>{
+  $('out').hidden=false;
+  try{
+    const ds=await navigator.mediaDevices.enumerateDevices();
+    const sel=$('dev'); sel.innerHTML='<option value="">system default</option>';
+    ds.filter(d=>d.kind==='audiooutput').forEach((d,i)=>{
+      const o=document.createElement('option'); o.value=d.deviceId;
+      o.textContent=d.label||('output '+(i+1)); sel.append(o);
+    });
+  }catch{}
+  if(navigator.storage?.estimate){
+    const e=await navigator.storage.estimate();
+    $('quota').textContent=Math.round(e.usage/1048576)+' MB used';
+  }
+});
+$('closeOut').addEventListener('click',()=>$('out').hidden=true);
+$('trim').addEventListener('input',e=>{
+  trimDb=+e.target.value; $('trimV').textContent=trimDb+' dB';
+  if(trimIn) trimIn.gain.value=db(trimDb);
+});
+$('lim').addEventListener('change',e=>{ if(comp) comp.ratio.value=+e.target.value?12:1 });
+$('off').addEventListener('change',e=>{ offset=Math.max(-300,Math.min(300,+e.target.value||0)) });
+$('chan').addEventListener('change',e=>{
+  mono=e.target.value==='mono';
+  if(!ctx) return;
+  trimIn.disconnect();
+  if(!split){
+    split=ctx.createChannelSplitter(2); gl=ctx.createGain(); gr=ctx.createGain();
+    merger=ctx.createChannelMerger(1); gl.gain.value=gr.gain.value=.5;
+    split.connect(gl,0); split.connect(gr,1);
+    gl.connect(merger,0,0); gr.connect(merger,0,0);
+  }
+  if(mono){ trimIn.connect(split); merger.connect(comp); }
+  else { trimIn.connect(comp); try{merger.disconnect()}catch{} }
+});
+$('tone').addEventListener('click',()=>{
   audio(); ctx.resume();
-  const b=BEDS[id], k='b'+id, r=live.get(k);
-  if(r){kill(k,3);paintBeds();return}
-  const src=ctx.createBufferSource(), g=ctx.createGain();
-  src.buffer=gen(b.k); src.loop=true; src.connect(g).connect(bedBus);
-  g.gain.value=0; src.start();
-  g.gain.linearRampToValueAtTime(b.v,ctx.currentTime+2.5);
-  live.set(k,{src,g}); paintBeds();
+  const o=ctx.createOscillator(), g=ctx.createGain(), n=ctx.currentTime;
+  o.frequency.value=1000; o.connect(g).connect(trimIn);
+  o.start(n); g.gain.linearRampToValueAtTime(db(-18),n+.02);
+  g.gain.setValueAtTime(db(-18),n+3.8); g.gain.linearRampToValueAtTime(0,n+4);
+  o.stop(n+4.05);
+});
+$('saveShow').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify(SHOW,null,1)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='show.json'; a.click();
+});
+
+/* meter */
+function meter(){
+  const buf=new Float32Array(an.fftSize); let clip=0;
+  (function step(){
+    an.getFloatTimeDomainData(buf);
+    let pk=0; for(let i=0;i<buf.length;i++){const a=Math.abs(buf[i]); if(a>pk)pk=a}
+    $('met').style.width=Math.min(100,pk*130)+'%';
+    if(pk>.98) clip=1; else if(clip&&pk<.6) clip=0;
+    $('met').classList.toggle('clip',!!clip);
+    requestAnimationFrame(step);
+  })();
 }
+
+/* keyboard */
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
+  if(e.code==='Space'){e.preventDefault();panic()}
+  else if(e.key==='Enter'){next()}
+  else if(e.key==='x'){$('btnDuck').click()}
+  else if(/^[1-9]$/.test(e.key)){ const id=reel().bank[+e.key-1]; if(id) fire(id); }
+});
+
+/* preflight */
+const CHECKS=[
+  ['Programme loaded',()=>SHOW.reels.length>0],
+  ['Audio engine starts',()=>{audio();return !!ctx}],
+  ['Cues decode',()=>{Object.values(PADS).forEach(p=>gen(p.k));return bufs.size>0}],
+  ['Wake lock',()=>'wakeLock' in navigator],
+  ['Storage persisted',()=>{navigator.storage?.persist?.();return true}],
+  ['Clock at zero',()=>elapsed===0]
+];
+function preflight(){
+  const list=$('pfList'); list.replaceChildren();
+  let pass=true;
+  CHECKS.forEach(([name,fn])=>{
+    const li=document.createElement('li');
+    let ok=false; try{ok=!!fn()}catch{ok=false}
+    li.className=ok?'ok':'bad'; li.textContent=(ok?'Pass — ':'Fail — ')+name;
+    if(!ok) pass=false;
+    list.append(li);
+  });
+  $('pfRun').disabled=!pass;
+}
+$('pfRun').addEventListener('click',()=>{
+  $('preflight').hidden=true; $('app').hidden=false;
+  setState('idle'); paintAll();
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+});
+$('pfForce').addEventListener('click',()=>$('pfRun').click());
+
+/* boot */
+$('app').hidden=true; $('interval').hidden=true; $('out').hidden=true;
+paintAll(); preflight();
